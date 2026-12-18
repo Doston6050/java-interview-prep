@@ -33,3 +33,8 @@ springdoc:
     path: /swagger-ui.html
   api-docs:
     path: /v3/api-docs
+
+app:
+  import:
+    dir: ${QUESTIONS_DIR:questions}
+    on-startup: ${IMPORT_ON_STARTUP:true}
