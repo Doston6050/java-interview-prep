@@ -5,6 +5,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uz.javaprep.config.JwtProperties;
+import uz.javaprep.dto.ChangePasswordRequest;
 import uz.javaprep.dto.LoginRequest;
 import uz.javaprep.dto.RegisterRequest;
 import uz.javaprep.dto.TokenResponse;
@@ -83,7 +84,33 @@ public class AuthService {
         if (!user.isEnabled()) {
             throw ApiException.forbidden("Foydalanuvchi bloklangan");
         }
+        if (user.getAvatarUrl() == null && isHttps(identity.picture())) {
+            user.setAvatarUrl(identity.picture());
+        }
         return issueTokens(user);
+    }
+
+    @Transactional
+    public TokenResponse changePassword(Long userId, ChangePasswordRequest request) {
+        User user = userRepository.findById(userId).orElseThrow(() -> ApiException.notFound("Foydalanuvchi topilmadi"));
+        if (user.getPasswordHash() != null) {
+            if (request.currentPassword() == null || request.currentPassword().isEmpty()) {
+                throw ApiException.badRequest("Joriy parolni kiriting");
+            }
+            if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+                throw ApiException.badRequest("Joriy parol noto'g'ri");
+            }
+            if (passwordEncoder.matches(request.newPassword(), user.getPasswordHash())) {
+                throw ApiException.badRequest("Yangi parol joriy paroldan farq qilishi kerak");
+            }
+        }
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        refreshTokenRepository.revokeAllForUser(user.getId());
+        return issueTokens(user);
+    }
+
+    private static boolean isHttps(String url) {
+        return url != null && url.length() <= 1024 && url.startsWith("https://");
     }
 
     @Transactional(noRollbackFor = ApiException.class)
@@ -122,6 +149,9 @@ public class AuthService {
         User user = new User();
         user.setEmail(email);
         user.setGoogleSub(identity.subject());
+        if (isHttps(identity.picture())) {
+            user.setAvatarUrl(identity.picture());
+        }
         String name = identity.name() == null ? "" : identity.name().strip();
         user.setFullName(name.isEmpty() ? email.substring(0, email.indexOf('@') > 0 ? email.indexOf('@') : email.length()) : name);
         user.setRole(Role.USER);

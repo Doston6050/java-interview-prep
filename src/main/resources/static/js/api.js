@@ -71,6 +71,11 @@ export const auth = {
       user: tokens.user
     });
   },
+  updateUser(patch) {
+    if (session) {
+      save(Object.assign({}, session, { user: Object.assign({}, session.user, patch) }));
+    }
+  },
   clear() {
     save(null);
   }
@@ -146,6 +151,7 @@ export const api = {
   get: path => json("GET", path),
   post: (path, body) => json("POST", path, body === undefined ? undefined : body),
   put: (path, body) => json("PUT", path, body),
+  patch: (path, body) => json("PATCH", path, body),
   del: path => json("DELETE", path),
   async blob(path) {
     const res = await send(path, { method: "GET" }, false);

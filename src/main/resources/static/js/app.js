@@ -1,9 +1,10 @@
 import { api, auth } from "./api.js";
-import { h, toast, fill } from "./ui.js";
+import { h, toast, fill, paintAvatar, formatDay } from "./ui.js";
 import { loginView, registerView } from "./views/auth.js";
 import { homeView, moduleView, lessonView } from "./views/learn.js";
 import { questionView, randomQuestionView } from "./views/question.js";
-import { reviewView, statsView } from "./views/progress.js";
+import { reviewView } from "./views/progress.js";
+import { profileView } from "./views/profile.js";
 import { mockListView, mockRunView } from "./views/mock.js";
 import { adminView, adminLessonView } from "./views/admin.js";
 
@@ -16,7 +17,8 @@ const routes = [
   { path: /^\/questions\/random$/, view: randomQuestionView, nav: "home" },
   { path: /^\/questions\/(\d+)$/, view: questionView, nav: "home" },
   { path: /^\/review$/, view: reviewView, nav: "review" },
-  { path: /^\/stats$/, view: statsView, nav: "stats" },
+  { path: /^\/stats$/, redirect: "/profile?tab=stats" },
+  { path: /^\/profile$/, view: profileView, nav: "profile" },
   { path: /^\/mock$/, view: mockListView, nav: "mock" },
   { path: /^\/mock\/(\d+)$/, view: mockRunView, nav: "mock" },
   { path: /^\/admin$/, view: adminView, nav: "admin", admin: true },
@@ -48,6 +50,11 @@ async function render() {
     go("/");
     return;
   }
+  if (route.redirect) {
+    location.replace("#" + route.redirect);
+    return;
+  }
+  closeProfileMenu(false);
   if (!route.open && !auth.loggedIn) {
     go("/login");
     return;
@@ -125,16 +132,96 @@ export async function refreshBadges() {
   }
 }
 
+export function setTheme(theme, persist) {
+  document.documentElement.dataset.theme = theme;
+  if (persist) {
+    localStorage.setItem("jip.theme", theme);
+  }
+  document.querySelectorAll("[data-theme-value]").forEach(b => {
+    const on = b.dataset.themeValue === theme;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-checked", on ? "true" : "false");
+  });
+  document.dispatchEvent(new CustomEvent("themechange", { detail: theme }));
+}
+
 function initTheme() {
   const saved = localStorage.getItem("jip.theme");
   const dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.getElementById("theme-toggle").addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem("jip.theme", next);
-  });
+  setTheme(dark ? "dark" : "light", false);
+  document.querySelectorAll("[data-theme-value]").forEach(b =>
+    b.addEventListener("click", () => setTheme(b.dataset.themeValue, true)));
 }
+
+const avatarBtn = document.getElementById("avatar-btn");
+const profilePop = document.getElementById("profile-pop");
+let profileLoaded = 0;
+
+function paintProfile(user) {
+  if (!user) {
+    return;
+  }
+  paintAvatar(document.getElementById("avatar-small"), user);
+  paintAvatar(document.getElementById("avatar-large"), user);
+  document.getElementById("pp-name").textContent = user.fullName || "";
+  document.getElementById("pp-email").textContent = user.email || "";
+  if (user.createdAt) {
+    document.getElementById("pp-since").textContent = "A'zo bo'lgan sana: " + formatDay(user.createdAt);
+  }
+}
+
+async function loadProfileDetails() {
+  if (Date.now() - profileLoaded < 60000) {
+    return;
+  }
+  try {
+    const me = await api.get("/api/users/me");
+    profileLoaded = Date.now();
+    auth.updateUser({ fullName: me.fullName, avatarUrl: me.avatarUrl, createdAt: me.createdAt });
+  } catch {
+    return;
+  }
+}
+
+function openProfileMenu() {
+  profilePop.classList.add("open");
+  avatarBtn.setAttribute("aria-expanded", "true");
+  loadProfileDetails();
+}
+
+export function closeProfileMenu(focusButton) {
+  if (!profilePop.classList.contains("open")) {
+    return;
+  }
+  profilePop.classList.remove("open");
+  avatarBtn.setAttribute("aria-expanded", "false");
+  if (focusButton) {
+    avatarBtn.focus();
+  }
+}
+
+avatarBtn.addEventListener("click", e => {
+  e.stopPropagation();
+  if (profilePop.classList.contains("open")) {
+    closeProfileMenu(false);
+  } else {
+    openProfileMenu();
+  }
+});
+
+document.addEventListener("click", e => {
+  if (!document.getElementById("profile-menu").contains(e.target)) {
+    closeProfileMenu(false);
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeProfileMenu(true);
+  }
+});
+
+profilePop.querySelectorAll("a.pp-item").forEach(a => a.addEventListener("click", () => closeProfileMenu(false)));
 
 document.getElementById("logout").addEventListener("click", async () => {
   await api.logout();
@@ -143,6 +230,11 @@ document.getElementById("logout").addEventListener("click", async () => {
 });
 
 auth.onChange(session => {
+  if (session) {
+    paintProfile(session.user);
+  } else {
+    profileLoaded = 0;
+  }
   if (!session && !routes.find(r => r.open && r.path.test(currentPath().path))) {
     go("/login");
   }
@@ -150,6 +242,7 @@ auth.onChange(session => {
 
 window.addEventListener("hashchange", render);
 initTheme();
+paintProfile(auth.user);
 render();
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {

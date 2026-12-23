@@ -24,13 +24,34 @@
       <a href="#/" data-nav="home">Bosh sahifa</a>
       <a href="#/review" data-nav="review">Takrorlash <span class="badge" id="due-badge" hidden></span></a>
       <a href="#/mock" data-nav="mock">Mock intervyu</a>
-      <a href="#/stats" data-nav="stats">Statistika</a>
       <a href="#/admin" data-nav="admin" id="admin-link" hidden>Admin</a>
     </nav>
     <div class="topbar-actions">
       <span class="quota" id="quota" title="Bugungi AI limiti"></span>
-      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Mavzuni almashtirish">◐</button>
-      <button class="btn btn-ghost btn-sm" id="logout" type="button">Chiqish</button>
+      <div class="profile-menu" id="profile-menu">
+        <button class="avatar-btn" id="avatar-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profile-pop" aria-label="Profil menyusi">
+          <span class="avatar" id="avatar-small"></span>
+        </button>
+        <div class="profile-pop" id="profile-pop" role="menu" aria-label="Profil">
+          <div class="pp-head">
+            <span class="avatar avatar-lg" id="avatar-large"></span>
+            <div class="pp-who">
+              <strong id="pp-name"></strong>
+              <span class="muted small" id="pp-email"></span>
+            </div>
+          </div>
+          <p class="pp-since small" id="pp-since"></p>
+          <div class="segmented" role="radiogroup" aria-label="Mavzu">
+            <button type="button" role="radio" aria-checked="false" data-theme-value="light"><span aria-hidden="true">☀</span> Yorug'</button>
+            <button type="button" role="radio" aria-checked="false" data-theme-value="dark"><span aria-hidden="true">☾</span> Qora</button>
+          </div>
+          <a class="pp-item pp-blue" role="menuitem" href="#/profile?tab=edit"><span aria-hidden="true">✎</span> Profilni tahrirlash</a>
+          <a class="pp-item pp-green" role="menuitem" href="#/profile?tab=stats"><span aria-hidden="true">▤</span> Statistika</a>
+          <div class="pp-sep"></div>
+          <button class="pp-item pp-logout" role="menuitem" id="logout" type="button"><span aria-hidden="true">⎋</span> Chiqish</button>
+          <span class="pp-version">v1.0.0</span>
+        </div>
+      </div>
     </div>
   </header>
   <main id="main" class="container" tabindex="-1"></main>

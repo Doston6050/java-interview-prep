@@ -63,6 +63,6 @@ public class GoogleTokenVerifier {
         if (!"true".equalsIgnoreCase(String.valueOf(jwt.getClaims().get("email_verified")))) {
             throw ApiException.unauthorized("Google emailingiz tasdiqlanmagan");
         }
-        return new GoogleIdentity(jwt.getSubject(), email, jwt.getClaimAsString("name"));
+        return new GoogleIdentity(jwt.getSubject(), email, jwt.getClaimAsString("name"), jwt.getClaimAsString("picture"));
     }
 }

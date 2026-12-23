@@ -230,3 +230,34 @@ export function fill(el, ...children) {
   append(el, children);
   return el;
 }
+
+export function formatDay(value) {
+  if (!value) {
+    return "";
+  }
+  const d = new Date(value);
+  return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + d.getFullYear();
+}
+
+function initialOf(user) {
+  const source = (user && (user.fullName || user.email)) || "?";
+  return source.trim().charAt(0).toUpperCase() || "?";
+}
+
+export function paintAvatar(el, user) {
+  const letter = initialOf(user);
+  el.replaceChildren(document.createTextNode(letter));
+  el.classList.remove("has-img");
+  if (user && user.avatarUrl && /^https:\/\//.test(user.avatarUrl)) {
+    const img = h("img", { src: user.avatarUrl, alt: "", referrerpolicy: "no-referrer", loading: "lazy" });
+    img.addEventListener("load", () => {
+      el.replaceChildren(img);
+      el.classList.add("has-img");
+    });
+  }
+  return el;
+}
+
+export function avatar(user, cls) {
+  return paintAvatar(h("span", { class: "avatar" + (cls ? " " + cls : ""), "aria-hidden": "true" }), user);
+}

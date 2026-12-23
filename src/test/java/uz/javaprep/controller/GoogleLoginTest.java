@@ -59,7 +59,7 @@ class GoogleLoginTest {
     void newGoogleUserIsCreatedAndCanUseTokens() throws Exception {
         String sub = "sub-" + UUID.randomUUID();
         String email = "g-" + UUID.randomUUID() + "@gmail.com";
-        when(verifier.verify("new-token")).thenReturn(new GoogleIdentity(sub, email.toUpperCase(), "Google User"));
+        when(verifier.verify("new-token")).thenReturn(new GoogleIdentity(sub, email.toUpperCase(), "Google User", null));
 
         String body = google("new-token")
                 .andExpect(status().isOk())
@@ -92,7 +92,7 @@ class GoogleLoginTest {
                 .andReturn().getResponse().getContentAsString();
         long id = objectMapper.readTree(registered).get("user").get("id").asLong();
         String sub = "sub-" + UUID.randomUUID();
-        when(verifier.verify("link-token")).thenReturn(new GoogleIdentity(sub, email, "New Name"));
+        when(verifier.verify("link-token")).thenReturn(new GoogleIdentity(sub, email, "New Name", null));
 
         google("link-token")
                 .andExpect(status().isOk())
@@ -104,7 +104,7 @@ class GoogleLoginTest {
                         .content("{\"email\":\"%s\",\"password\":\"secret123\"}".formatted(email)))
                 .andExpect(status().isOk());
 
-        when(verifier.verify("other-sub-token")).thenReturn(new GoogleIdentity("sub-" + UUID.randomUUID(), email, "Someone"));
+        when(verifier.verify("other-sub-token")).thenReturn(new GoogleIdentity("sub-" + UUID.randomUUID(), email, "Someone", null));
         google("other-sub-token").andExpect(status().isConflict());
     }
 

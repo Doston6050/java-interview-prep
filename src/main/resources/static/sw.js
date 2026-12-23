@@ -1,4 +1,4 @@
-const CACHE = "jip-shell-v2";
+const CACHE = "jip-shell-v3";
 const SHELL = [
   "./",
   "index.html",
@@ -15,6 +15,7 @@ const SHELL = [
   "js/views/progress.js",
   "js/views/mock.js",
   "js/views/admin.js",
+  "js/views/profile.js",
   "icons/icon.svg",
   "icons/icon-192.png",
   "icons/icon-512.png"

@@ -25,6 +25,9 @@ public class User extends BaseEntity {
     @Column(name = "google_sub", unique = true)
     private String googleSub;
 
+    @Column(name = "avatar_url", length = 1024)
+    private String avatarUrl;
+
     @Column(name = "full_name", nullable = false)
     private String fullName;
 

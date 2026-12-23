@@ -56,7 +56,7 @@ export async function statsView(ctx) {
       progressBar(m.percent, m.title)),
     h("span", { class: "pill" }, m.percent + "%")))));
   fill(ctx.el,
-    h("h1", null, "Statistika"),
+    ctx.embedded ? null : h("h1", null, "Statistika"),
     h("div", { class: "stats" },
       stat(stats.totalAttempts, "jami javob"),
       stat(stats.attemptsToday, "bugun"),
