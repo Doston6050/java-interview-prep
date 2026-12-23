@@ -179,6 +179,15 @@ textarea.code-input { font-family: ui-monospace, "Cascadia Code", Consolas, mono
 .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 .google-slot { display: grid; gap: 10px; animation: rise .4s var(--ease) both; }
 .google-btn { min-height: 44px; display: flex; justify-content: center; }
+.forgot-row { display: flex; justify-content: flex-end; margin-top: -6px; }
+.sent-box { display: grid; justify-items: center; gap: 6px; text-align: center; animation: pop .45s var(--ease) both; }
+.sent-box h2 { margin: 4px 0 0; }
+.sent-box .btn { margin-top: 8px; }
+.sent-icon {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; font-size: 1.9rem;
+  background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success);
+  animation: celebrate .8s var(--ease) .2s both;
+}
 
 
 .profile-menu { position: relative; }

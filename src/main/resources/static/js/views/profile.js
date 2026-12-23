@@ -1,5 +1,5 @@
 import { api, auth } from "../api.js";
-import { h, fill, toast, busy, skeleton, avatar, formatDay } from "../ui.js";
+import { h, fill, toast, busy, skeleton, avatar, formatDay, passwordField } from "../ui.js";
 import { statsView } from "./progress.js";
 
 const TABS = [
@@ -14,20 +14,6 @@ function loginMethod(me) {
     return "Email va Google";
   }
   return me.googleLinked ? "Google" : "Email";
-}
-
-function passwordField(label, name, autocomplete) {
-  const id = "pf-" + name;
-  const input = h("input", { id, name, type: "password", autocomplete, required: true, maxlength: 72 });
-  const toggle = h("button", { type: "button", class: "pw-toggle", "aria-label": "Parolni ko'rsatish", "aria-pressed": "false", "aria-controls": id }, "👁");
-  toggle.addEventListener("click", () => {
-    const show = input.type === "password";
-    input.type = show ? "text" : "password";
-    toggle.setAttribute("aria-pressed", String(show));
-    toggle.setAttribute("aria-label", show ? "Parolni yashirish" : "Parolni ko'rsatish");
-    toggle.classList.toggle("on", show);
-  });
-  return h("div", { class: "field" }, h("label", { for: id }, label), h("div", { class: "pw-wrap" }, input, toggle));
 }
 
 export async function profileView(ctx) {

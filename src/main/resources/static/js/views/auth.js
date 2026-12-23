@@ -1,5 +1,5 @@
-import { api } from "../api.js";
-import { h, busy, toast } from "../ui.js";
+import { api, auth } from "../api.js";
+import { h, busy, toast, fill, passwordField } from "../ui.js";
 import { go } from "../app.js";
 
 const GSI_SRC = "https://accounts.google.com/gsi/client";
@@ -100,7 +100,8 @@ export async function loginView(ctx) {
   const submit = h("button", { class: "btn", type: "submit" }, "Kirish");
   const form = h("form", { class: "form", novalidate: true },
     field("Email", { name: "email", type: "email", autocomplete: "email", required: true }),
-    field("Parol", { name: "password", type: "password", autocomplete: "current-password", required: true }),
+    passwordField("Parol", "password", "current-password"),
+    h("div", { class: "forgot-row" }, h("a", { href: "#/forgot-password", class: "small" }, "Parolni unutdingizmi?")),
     error, submit);
   form.addEventListener("submit", async e => {
     e.preventDefault();
@@ -150,5 +151,88 @@ export async function registerView(ctx) {
   });
   ctx.el.appendChild(shell("Ro'yxatdan o'tish", "Bir daqiqada akkaunt yarating.", form,
     ["Akkauntingiz bormi? ", h("a", { href: "#/login" }, "Kirish")], googleSection("register", error)));
+  form.querySelector("input").focus();
+}
+
+export async function forgotPasswordView(ctx) {
+  const error = h("p", { class: "error-text", role: "alert" });
+  const submit = h("button", { class: "btn", type: "submit" }, "Havola yuborish");
+  const form = h("form", { class: "form", novalidate: true },
+    h("p", { class: "muted" }, "Ro'yxatdan o'tgan emailingizni kiriting. Parolni tiklash havolasini yuboramiz."),
+    field("Email", { name: "email", type: "email", autocomplete: "email", required: true, maxlength: 255 }),
+    error, submit);
+  const card = shell("Parolni tiklash", "Xavotir olmang, bu bir daqiqalik ish.", form,
+    ["Parol esingizga tushdimi? ", h("a", { href: "#/login" }, "Kirish")]);
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    error.textContent = "";
+    const email = String(new FormData(form).get("email") || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      error.textContent = "Email noto'g'ri";
+      return;
+    }
+    busy(submit, true, "Yuborilmoqda...");
+    try {
+      const res = await api.post("/api/auth/password/forgot", { email });
+      fill(form, h("div", { class: "sent-box" },
+        h("div", { class: "sent-icon", "aria-hidden": "true" }, "✉"),
+        h("h2", null, "Xatni tekshiring"),
+        h("p", null, res && res.message ? res.message : "Agar bu email ro'yxatdan o'tgan bo'lsa, xat yuborildi"),
+        h("p", { class: "muted small" }, "Havola 30 daqiqa amal qiladi. Xat kelmasa, \"Spam\" papkasini ham ko'ring."),
+        h("a", { class: "btn btn-ghost", href: "#/login" }, "Kirish sahifasiga qaytish")));
+    } catch (err) {
+      error.textContent = err.message;
+      busy(submit, false);
+    }
+  });
+  ctx.el.appendChild(card);
+  form.querySelector("input").focus();
+}
+
+export async function resetPasswordView(ctx) {
+  const token = ctx.query.get("token") || "";
+  if (!token) {
+    ctx.el.appendChild(shell("Havola yaroqsiz", "Parolni tiklash havolasi to'liq emas.",
+      h("div", { class: "form" },
+        h("p", null, "Emailingizdagi havolani to'liq oching yoki yangisini so'rang."),
+        h("a", { class: "btn", href: "#/forgot-password" }, "Yangi havola so'rash")),
+      ["", h("a", { href: "#/login" }, "Kirish")]));
+    return;
+  }
+  const error = h("p", { class: "error-text", role: "alert" });
+  const submit = h("button", { class: "btn", type: "submit" }, "Parolni saqlash");
+  const form = h("form", { class: "form", novalidate: true },
+    passwordField("Yangi parol", "newPassword", "new-password"),
+    passwordField("Yangi parolni takrorlang", "confirmPassword", "new-password"),
+    h("p", { class: "muted small" }, "Kamida 8 ta, ko'pi bilan 72 ta belgi. Saqlangach, barcha qurilmalardan chiqib ketiladi."),
+    error, submit);
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    error.textContent = "";
+    const data = new FormData(form);
+    const next = String(data.get("newPassword") || "");
+    if (next.length < 8 || next.length > 72) {
+      error.textContent = "Parol 8 dan 72 tagacha belgidan iborat bo'lishi kerak";
+      return;
+    }
+    if (next !== String(data.get("confirmPassword") || "")) {
+      error.textContent = "Parollar bir xil emas";
+      return;
+    }
+    busy(submit, true, "Saqlanmoqda...");
+    try {
+      await api.post("/api/auth/password/reset", { token, newPassword: next });
+      if (auth.loggedIn) {
+        auth.clear();
+      }
+      toast("Parol yangilandi. Endi yangi parol bilan kiring", "ok");
+      go("/login");
+    } catch (err) {
+      error.textContent = err.message;
+      busy(submit, false);
+    }
+  });
+  ctx.el.appendChild(shell("Yangi parol", "Akkauntingiz uchun yangi parol o'ylab toping.", form,
+    ["", h("a", { href: "#/forgot-password" }, "Yangi havola so'rash")]));
   form.querySelector("input").focus();
 }

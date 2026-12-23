@@ -1,6 +1,6 @@
 import { api, auth } from "./api.js";
 import { h, toast, fill, paintAvatar, formatDay } from "./ui.js";
-import { loginView, registerView } from "./views/auth.js";
+import { loginView, registerView, forgotPasswordView, resetPasswordView } from "./views/auth.js";
 import { homeView, moduleView, lessonView } from "./views/learn.js";
 import { questionView, randomQuestionView } from "./views/question.js";
 import { reviewView } from "./views/progress.js";
@@ -11,6 +11,8 @@ import { adminView, adminLessonView } from "./views/admin.js";
 const routes = [
   { path: /^\/login$/, view: loginView, open: true },
   { path: /^\/register$/, view: registerView, open: true },
+  { path: /^\/forgot-password$/, view: forgotPasswordView, open: true },
+  { path: /^\/reset-password$/, view: resetPasswordView, open: true, any: true },
   { path: /^\/$/, view: homeView, nav: "home" },
   { path: /^\/modules\/(\d+)$/, view: moduleView, nav: "home" },
   { path: /^\/lessons\/(\d+)$/, view: lessonView, nav: "home" },
@@ -59,7 +61,7 @@ async function render() {
     go("/login");
     return;
   }
-  if (route.open && auth.loggedIn) {
+  if (route.open && !route.any && auth.loggedIn) {
     go("/");
     return;
   }

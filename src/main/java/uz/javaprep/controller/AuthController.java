@@ -2,6 +2,7 @@ package uz.javaprep.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -13,12 +14,16 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import uz.javaprep.config.GoogleProperties;
 import uz.javaprep.dto.AuthConfigDto;
+import uz.javaprep.dto.ForgotPasswordRequest;
 import uz.javaprep.dto.GoogleLoginRequest;
 import uz.javaprep.dto.LoginRequest;
+import uz.javaprep.dto.MessageDto;
 import uz.javaprep.dto.RefreshRequest;
 import uz.javaprep.dto.RegisterRequest;
+import uz.javaprep.dto.ResetPasswordRequest;
 import uz.javaprep.dto.TokenResponse;
 import uz.javaprep.service.AuthService;
+import uz.javaprep.service.PasswordResetService;
 
 @Tag(name = "Auth")
 @RestController
@@ -28,6 +33,7 @@ public class AuthController {
 
     private final AuthService authService;
     private final GoogleProperties googleProperties;
+    private final PasswordResetService passwordResetService;
 
     @Operation(summary = "Ro'yxatdan o'tish")
     @PostMapping("/register")
@@ -52,6 +58,20 @@ public class AuthController {
     @PostMapping("/google")
     public TokenResponse google(@Valid @RequestBody GoogleLoginRequest request) {
         return authService.googleLogin(request.credential());
+    }
+
+    @Operation(summary = "Parolni unutdim", description = "Email ro'yxatdan o'tgan bo'lsa, tiklash havolasi yuboriladi. Javob har doim bir xil")
+    @PostMapping("/password/forgot")
+    public MessageDto forgotPassword(@Valid @RequestBody ForgotPasswordRequest request, HttpServletRequest http) {
+        passwordResetService.requestReset(request.email(), http.getRemoteAddr());
+        return new MessageDto("Agar bu email ro'yxatdan o'tgan bo'lsa, parolni tiklash havolasi yuborildi");
+    }
+
+    @Operation(summary = "Havola orqali yangi parol o'rnatish")
+    @PostMapping("/password/reset")
+    public MessageDto resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        passwordResetService.resetPassword(request.token(), request.newPassword());
+        return new MessageDto("Parol yangilandi. Endi yangi parol bilan kiring");
     }
 
     @Operation(summary = "Access tokenni yangilash")
