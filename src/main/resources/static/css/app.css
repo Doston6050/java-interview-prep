@@ -467,3 +467,4 @@ table.table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .lesson-voice { margin-bottom: 8px; }
 .lesson-voice:not(:has(.speak-btn:not([hidden]))) { display: none; }
 @media (prefers-reduced-motion: reduce) { .mic-btn.recording { animation: none; } }
+.evaluated-by { margin-top: 4px; }

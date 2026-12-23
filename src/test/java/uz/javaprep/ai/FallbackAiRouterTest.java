@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class FallbackAiRouterTest {
 
-    private final AiProperties properties = new AiProperties(List.of("a", "b", "c"), 10, Duration.ofSeconds(60), null, null, null, null, null);
+    private final AiProperties properties = new AiProperties(List.of("a", "b", "c"), 10, Duration.ofSeconds(60), null, null, null, null, null, Duration.ofSeconds(20), Duration.ofHours(1));
     private final MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"));
     private final AiRequest request = AiRequest.text(List.of(AiMessage.user("hi")), 100);
 
@@ -56,6 +56,70 @@ class FallbackAiRouterTest {
     }
 
     @Test
+    void noCreditFallsBackForAnHourThenReturnsToFirstProvider() {
+        FakeProvider a = FakeProvider.failingOnce("a", new AiProviderException("a", "HTTP 400 credit balance is too low", AiFailure.NO_CREDIT, null, null));
+        FakeProvider b = FakeProvider.ok("b");
+        FallbackAiRouter router = new FallbackAiRouter(List.of(a, b), properties, clock);
+
+        assertThat(router.complete(request).provider()).isEqualTo("b");
+        ProviderStatus cooling = router.status().get(0);
+        assertThat(cooling.state()).isEqualTo(ProviderStatus.COOLING);
+        assertThat(cooling.reason()).isEqualTo("balans yetarli emas");
+        assertThat(cooling.coolingDownUntil()).isEqualTo(Instant.parse("2026-01-01T01:00:00Z"));
+        assertThat(router.status().get(1).lastUsed()).isTrue();
+
+        clock.advance(Duration.ofMinutes(59));
+        assertThat(router.complete(request).provider()).isEqualTo("b");
+        clock.advance(Duration.ofMinutes(2));
+        assertThat(router.complete(request).provider()).isEqualTo("a");
+        assertThat(a.calls.get()).isEqualTo(2);
+        assertThat(router.status().get(0).state()).isEqualTo(ProviderStatus.ACTIVE);
+        assertThat(router.status().get(0).lastUsed()).isTrue();
+        assertThat(router.status().get(0).lastModel()).isEqualTo("m");
+    }
+
+    @Test
+    void overloadedProviderGetsShortCooldownOrRetryAfter() {
+        FakeProvider a = FakeProvider.failing("a", new AiProviderException("a", "HTTP 529", AiFailure.OVERLOADED, null, null));
+        FakeProvider b = FakeProvider.ok("b");
+        FallbackAiRouter router = new FallbackAiRouter(List.of(a, b), properties, clock);
+        assertThat(router.complete(request).provider()).isEqualTo("b");
+        assertThat(router.status().get(0).coolingDownUntil()).isEqualTo(Instant.parse("2026-01-01T00:00:20Z"));
+
+        FakeProvider c = FakeProvider.failing("a", new AiProviderException("a", "HTTP 503", AiFailure.OVERLOADED, Duration.ofSeconds(90), null));
+        FallbackAiRouter other = new FallbackAiRouter(List.of(c, b), properties, clock);
+        other.complete(request);
+        assertThat(other.status().get(0).coolingDownUntil()).isEqualTo(Instant.parse("2026-01-01T00:01:30Z"));
+    }
+
+    @Test
+    void authFailureDisablesProviderUntilRestart() {
+        FakeProvider a = FakeProvider.failing("a", new AiProviderException("a", "HTTP 401", AiFailure.AUTH, null, null));
+        FakeProvider b = FakeProvider.ok("b");
+        FallbackAiRouter router = new FallbackAiRouter(List.of(a, b), properties, clock);
+        router.complete(request);
+        clock.advance(Duration.ofDays(2));
+        router.complete(request);
+        assertThat(a.calls.get()).isEqualTo(1);
+        ProviderStatus status = router.status().get(0);
+        assertThat(status.state()).isEqualTo(ProviderStatus.DISABLED);
+        assertThat(status.coolingDownUntil()).isNull();
+    }
+
+    @Test
+    void plainErrorFallsThroughWithoutCooldown() {
+        FakeProvider a = FakeProvider.failing("a", new AiProviderException("a", "request refused"));
+        FakeProvider b = FakeProvider.ok("b");
+        FakeProvider c = FakeProvider.unconfigured("c");
+        FallbackAiRouter router = new FallbackAiRouter(List.of(a, b, c), properties, clock);
+        router.complete(request);
+        router.complete(request);
+        assertThat(a.calls.get()).isEqualTo(2);
+        assertThat(router.status()).extracting(ProviderStatus::state)
+                .containsExactly(ProviderStatus.ACTIVE, ProviderStatus.ACTIVE, ProviderStatus.NO_KEY);
+    }
+
+    @Test
     void throwsWhenNothingWorks() {
         FallbackAiRouter none = new FallbackAiRouter(List.of(FakeProvider.unconfigured("a")), properties, clock);
         assertThatThrownBy(() -> none.complete(request)).isInstanceOf(AiUnavailableException.class);
@@ -69,12 +133,18 @@ class FallbackAiRouterTest {
         final String name;
         final boolean configured;
         final RuntimeException error;
+        final boolean once;
         final AtomicInteger calls = new AtomicInteger();
 
         private FakeProvider(String name, boolean configured, RuntimeException error) {
+            this(name, configured, error, false);
+        }
+
+        private FakeProvider(String name, boolean configured, RuntimeException error, boolean once) {
             this.name = name;
             this.configured = configured;
             this.error = error;
+            this.once = once;
         }
 
         static FakeProvider ok(String name) {
@@ -83,6 +153,10 @@ class FallbackAiRouterTest {
 
         static FakeProvider failing(String name, RuntimeException error) {
             return new FakeProvider(name, true, error);
+        }
+
+        static FakeProvider failingOnce(String name, RuntimeException error) {
+            return new FakeProvider(name, true, error, true);
         }
 
         static FakeProvider unconfigured(String name) {
@@ -101,8 +175,8 @@ class FallbackAiRouterTest {
 
         @Override
         public AiResponse complete(AiRequest request) {
-            calls.incrementAndGet();
-            if (error != null) {
+            int n = calls.incrementAndGet();
+            if (error != null && (!once || n == 1)) {
                 throw error;
             }
             return new AiResponse("ok", name, "m");

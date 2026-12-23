@@ -13,11 +13,15 @@ import org.springframework.test.web.servlet.MockMvc;
 import uz.javaprep.TestAuth;
 import uz.javaprep.TestcontainersConfiguration;
 import uz.javaprep.ai.AiResponse;
+import uz.javaprep.ai.AiTask;
 import uz.javaprep.ai.AiUnavailableException;
 import uz.javaprep.ai.FallbackAiRouter;
 import uz.javaprep.repository.QuestionRepository;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -48,7 +52,7 @@ class AnswerControllerTest {
 
     @Test
     void answerFollowUpHistoryAndDailyLimit() throws Exception {
-        when(router.complete(any())).thenReturn(new AiResponse(EVALUATION, "fake", "m"));
+        when(router.complete(any())).thenReturn(new AiResponse(EVALUATION, "claude", "claude-opus-5-6"), new AiResponse(EVALUATION, "gemini", "gemini-2.5-flash"));
         String auth = TestAuth.registerUser(mvc, om);
         long questionId = questionRepository.findAll().get(0).getId();
 
@@ -57,18 +61,23 @@ class AnswerControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.score").value(6))
                 .andExpect(jsonPath("$.followUp").value("Qo'shimcha savol?"))
+                .andExpect(jsonPath("$.provider").value("claude"))
+                .andExpect(jsonPath("$.model").value("claude-opus-5-6"))
                 .andReturn().getResponse().getContentAsString());
 
         mvc.perform(post("/api/attempts/" + attempt.get("id").asLong() + "/follow-up").header("Authorization", auth)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"answer\":\"Follow-up javob\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.parentAttemptId").value(attempt.get("id").asLong()))
-                .andExpect(jsonPath("$.askedQuestion").value("Qo'shimcha savol?"));
+                .andExpect(jsonPath("$.askedQuestion").value("Qo'shimcha savol?"))
+                .andExpect(jsonPath("$.provider").value("gemini"));
+        verify(router, times(2)).complete(argThat(r -> r.task() == AiTask.EVALUATION && r.schema() != null));
 
         mvc.perform(get("/api/questions/" + questionId + "/attempts").header("Authorization", auth))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].missing[0]").value("b"));
+                .andExpect(jsonPath("$[0].missing[0]").value("b"))
+                .andExpect(jsonPath("$[*].provider", org.hamcrest.Matchers.containsInAnyOrder("claude", "gemini")));
 
         mvc.perform(get("/api/ai/quota").header("Authorization", auth))
                 .andExpect(jsonPath("$.used").value(2))

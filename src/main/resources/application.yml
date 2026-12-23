@@ -81,6 +81,8 @@ app:
     daily-limit: ${AI_DAILY_LIMIT:50}
     default-cooldown: ${AI_DEFAULT_COOLDOWN:PT60S}
     timeout: ${AI_TIMEOUT:PT60S}
+    overload-cooldown: ${AI_OVERLOAD_COOLDOWN:PT30S}
+    credit-cooldown: ${AI_CREDIT_COOLDOWN:PT1H}
     claude:
       api-key: ${ANTHROPIC_API_KEY:}
       model: ${CLAUDE_MODEL:claude-opus-5-6}

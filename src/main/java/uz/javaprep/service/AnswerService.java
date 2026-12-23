@@ -81,13 +81,14 @@ public class AnswerService {
         attempt.setResult(write(result));
         attempt.setFollowUp(result.followUp());
         attempt.setProvider(result.provider());
+        attempt.setModel(result.model());
         return attemptRepository.save(attempt);
     }
 
     private AttemptDto toDto(AnswerAttempt a, EvaluationResult r) {
         return new AttemptDto(a.getId(), a.getQuestion().getId(), a.getParent() == null ? null : a.getParent().getId(),
                 a.getAskedQuestion(), a.getAnswer(), r.score(), r.verdict(), r.correct(), r.missing(), r.wrong(),
-                r.fullAnswer(), r.code(), r.followUp(), a.getCreatedAt());
+                r.fullAnswer(), r.code(), r.followUp(), a.getProvider(), a.getModel(), a.getCreatedAt());
     }
 
     private String write(EvaluationResult result) {

@@ -6,7 +6,13 @@ import com.anthropic.core.JsonValue;
 import com.anthropic.core.http.StreamResponse;
 import com.anthropic.errors.AnthropicIoException;
 import com.anthropic.errors.AnthropicServiceException;
+import com.anthropic.errors.BadRequestException;
+import com.anthropic.errors.InternalServerException;
+import com.anthropic.errors.OverloadedException;
+import com.anthropic.errors.PaymentRequiredException;
+import com.anthropic.errors.PermissionDeniedException;
 import com.anthropic.errors.RateLimitException;
+import com.anthropic.errors.UnauthorizedException;
 import com.anthropic.helpers.BetaMessageAccumulator;
 import com.anthropic.models.beta.AnthropicBeta;
 import com.anthropic.models.beta.messages.BetaCacheControlEphemeral;
@@ -24,6 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Slf4j
@@ -138,22 +145,44 @@ public class ClaudeProvider implements AiProvider {
         } catch (RateLimitException ex) {
             throw new AiRateLimitException(name(), retryAfter(ex));
         } catch (AnthropicServiceException ex) {
-            throw new AiProviderException(name(), "HTTP " + ex.statusCode(), ex);
+            throw translate(ex);
         } catch (AnthropicIoException ex) {
             throw new AiProviderException(name(), "connection failed", ex);
         }
     }
 
-    private Duration retryAfter(RateLimitException ex) {
+    AiProviderException translate(AnthropicServiceException ex) {
+        int status = ex.statusCode();
+        String message = ex.apiMessage().orElse("");
+        String text = "HTTP " + status + (message.isBlank() ? "" : " " + message);
+        if (ex instanceof UnauthorizedException || ex instanceof PermissionDeniedException) {
+            return new AiProviderException(name(), text, AiFailure.AUTH, null, ex);
+        }
+        if (ex instanceof PaymentRequiredException
+                || (ex instanceof BadRequestException && message.toLowerCase(Locale.ROOT).contains("credit balance"))) {
+            return new AiProviderException(name(), text, AiFailure.NO_CREDIT, null, ex);
+        }
+        if (ex instanceof OverloadedException || ex instanceof InternalServerException || status >= 500) {
+            return new AiProviderException(name(), text, AiFailure.OVERLOADED, headerSeconds(ex), ex);
+        }
+        return new AiProviderException(name(), text, ex);
+    }
+
+    private Duration headerSeconds(AnthropicServiceException ex) {
         try {
             List<String> values = ex.headers().values("retry-after");
             if (!values.isEmpty()) {
                 return Duration.ofSeconds(Math.max(1, (long) Double.parseDouble(values.get(0).strip())));
             }
         } catch (RuntimeException ignored) {
-            return defaultCooldown;
+            return null;
         }
-        return defaultCooldown;
+        return null;
+    }
+
+    private Duration retryAfter(RateLimitException ex) {
+        Duration value = headerSeconds(ex);
+        return value == null ? defaultCooldown : value;
     }
 
     private static String lastText(BetaMessage message) {

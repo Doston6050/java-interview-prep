@@ -14,7 +14,9 @@ public record AiProperties(
         Provider gemini,
         Provider groq,
         Provider openrouter,
-        Provider ollama) {
+        Provider ollama,
+        Duration overloadCooldown,
+        Duration creditCooldown) {
 
     public AiProperties {
         if (providerOrder == null || providerOrder.isEmpty()) {
@@ -32,6 +34,12 @@ public record AiProperties(
         }
         if (timeout == null) {
             timeout = Duration.ofSeconds(60);
+        }
+        if (overloadCooldown == null) {
+            overloadCooldown = Duration.ofSeconds(30);
+        }
+        if (creditCooldown == null) {
+            creditCooldown = Duration.ofHours(1);
         }
         gemini = gemini == null ? new Provider(null, null, null) : gemini;
         groq = groq == null ? new Provider(null, null, null) : groq;

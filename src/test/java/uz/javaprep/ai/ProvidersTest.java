@@ -58,6 +58,28 @@ class ProvidersTest {
     }
 
     @Test
+    void freeProviderErrorsAreClassified() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        GroqProvider provider = new GroqProvider(builder.build(), new AiProperties.Provider("k", null, null), Duration.ofSeconds(60));
+        String url = "https://api.groq.com/openai/v1/chat/completions";
+        server.expect(requestTo(url)).andRespond(withStatus(HttpStatus.UNAUTHORIZED).body("{\"error\":\"invalid key\"}"));
+        server.expect(requestTo(url)).andRespond(withStatus(HttpStatus.PAYMENT_REQUIRED).body("{}"));
+        server.expect(requestTo(url)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE).body("{}"));
+        server.expect(requestTo(url)).andRespond(withStatus(HttpStatus.BAD_REQUEST).body("{\"error\":\"bad\"}"));
+
+        assertThatThrownBy(() -> provider.complete(request))
+                .isInstanceOfSatisfying(AiProviderException.class, e -> assertThat(e.getFailure()).isEqualTo(AiFailure.AUTH));
+        assertThatThrownBy(() -> provider.complete(request))
+                .isInstanceOfSatisfying(AiProviderException.class, e -> assertThat(e.getFailure()).isEqualTo(AiFailure.NO_CREDIT));
+        assertThatThrownBy(() -> provider.complete(request))
+                .isInstanceOfSatisfying(AiProviderException.class, e -> assertThat(e.getFailure()).isEqualTo(AiFailure.OVERLOADED));
+        assertThatThrownBy(() -> provider.complete(request))
+                .isInstanceOfSatisfying(AiProviderException.class, e -> assertThat(e.getFailure()).isEqualTo(AiFailure.ERROR));
+        server.verify();
+    }
+
+    @Test
     void geminiUsesSystemInstructionAndReadsRetryDelay() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();

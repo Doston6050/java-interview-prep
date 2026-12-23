@@ -21,7 +21,31 @@ final class HttpErrors {
         }
         String body = ex.getResponseBodyAsString();
         String snippet = body.length() > 300 ? body.substring(0, 300) : body;
-        return new AiProviderException(provider, "HTTP " + status + " " + snippet, ex);
+        String text = "HTTP " + status + " " + snippet;
+        String lower = body.toLowerCase(java.util.Locale.ROOT);
+        if (status == 401 || status == 403) {
+            return new AiProviderException(provider, text, AiFailure.AUTH, null, ex);
+        }
+        if (status == 402 || lower.contains("credit") || lower.contains("insufficient_quota") || lower.contains("billing")) {
+            return new AiProviderException(provider, text, AiFailure.NO_CREDIT, null, ex);
+        }
+        if (status >= 500) {
+            return new AiProviderException(provider, text, AiFailure.OVERLOADED, headerRetryAfter(ex), ex);
+        }
+        return new AiProviderException(provider, text, ex);
+    }
+
+    private static Duration headerRetryAfter(RestClientResponseException ex) {
+        HttpHeaders headers = ex.getResponseHeaders();
+        String value = headers == null ? null : headers.getFirst(HttpHeaders.RETRY_AFTER);
+        if (value == null) {
+            return null;
+        }
+        try {
+            return Duration.ofSeconds(Math.max(1, (long) Double.parseDouble(value.strip())));
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
     }
 
     static Duration retryAfter(RestClientResponseException ex, Duration defaultCooldown) {

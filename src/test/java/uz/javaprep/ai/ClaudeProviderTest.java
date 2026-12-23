@@ -13,6 +13,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -177,6 +178,61 @@ class ClaudeProviderTest {
     }
 
     @Test
+    void lowCreditOverloadAndAuthErrorsAreClassified() {
+        replies.add(new Reply(400, "application/json",
+                "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}", Map.of()));
+        assertThatThrownBy(() -> provider.complete(evaluationRequest()))
+                .isInstanceOfSatisfying(AiProviderException.class, ex -> assertThat(ex.getFailure()).isEqualTo(AiFailure.NO_CREDIT));
+
+        replies.add(new Reply(529, "application/json",
+                "{\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\"Overloaded\"}}", Map.of()));
+        assertThatThrownBy(() -> provider.complete(evaluationRequest()))
+                .isInstanceOfSatisfying(AiProviderException.class, ex -> assertThat(ex.getFailure()).isEqualTo(AiFailure.OVERLOADED));
+
+        replies.add(new Reply(401, "application/json",
+                "{\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}", Map.of()));
+        assertThatThrownBy(() -> provider.complete(evaluationRequest()))
+                .isInstanceOfSatisfying(AiProviderException.class, ex -> assertThat(ex.getFailure()).isEqualTo(AiFailure.AUTH));
+
+        replies.add(new Reply(400, "application/json",
+                "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"bad schema\"}}", Map.of()));
+        assertThatThrownBy(() -> provider.complete(evaluationRequest()))
+                .isInstanceOfSatisfying(AiProviderException.class, ex -> assertThat(ex.getFailure()).isEqualTo(AiFailure.ERROR));
+    }
+
+    @Test
+    void routerSkipsClaudeWithoutCreditAndReturnsAfterCooldown() {
+        replies.add(new Reply(400, "application/json",
+                "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}", Map.of()));
+        AiProvider backup = new AiProvider() {
+            public String name() {
+                return "gemini";
+            }
+
+            public boolean isConfigured() {
+                return true;
+            }
+
+            public AiResponse complete(AiRequest request) {
+                return new AiResponse("backup", "gemini", "g");
+            }
+        };
+        FallbackAiRouterTest.MutableClock clock = new FallbackAiRouterTest.MutableClock(Instant.parse("2026-01-01T00:00:00Z"));
+        AiProperties props = new AiProperties(List.of("claude", "gemini"), 10, null, null, null, null, null, null, null, null);
+        FallbackAiRouter router = new FallbackAiRouter(List.of(backup, provider), props, clock);
+
+        assertThat(router.complete(evaluationRequest()).provider()).isEqualTo("gemini");
+        assertThat(router.complete(evaluationRequest()).provider()).isEqualTo("gemini");
+        assertThat(bodies).hasSize(1);
+
+        clock.advance(Duration.ofMinutes(61));
+        reply(message("{\"score\":7}", "end_turn"));
+        AiResponse back = router.complete(evaluationRequest());
+        assertThat(back.provider()).isEqualTo("claude");
+        assertThat(bodies).hasSize(2);
+    }
+
+    @Test
     void lessonGenerationIsStreamedWithHighEffort() {
         String sse = String.join("\n",
                 "event: message_start",
@@ -231,7 +287,7 @@ class ClaudeProviderTest {
             }
         };
         AiProperties props = new AiProperties(List.of("groq"), 10, Duration.ofSeconds(60), Duration.ofSeconds(5),
-                null, null, null, null);
+                null, null, null, null, null, null);
         FallbackAiRouter router = new FallbackAiRouter(List.of(backup, provider), props, Clock.systemUTC());
 
         assertThat(props.providerOrder()).containsExactly("claude", "groq");

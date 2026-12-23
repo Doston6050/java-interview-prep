@@ -1,6 +1,7 @@
 import { api } from "../api.js";
 import { h, skeleton, busy, toast, formatDate, fill } from "../ui.js";
 import { renderBlocks } from "../blocks.js";
+import { providerLabel } from "./question.js";
 
 export async function adminView(ctx) {
   ctx.el.appendChild(skeleton(5));
@@ -24,10 +25,27 @@ export async function adminView(ctx) {
     }
   });
 
+  const clock = iso => new Date(iso).toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
+  const stateCell = p => {
+    if (p.state === "NO_KEY") {
+      return h("span", { class: "pill" }, "kalit yo'q");
+    }
+    if (p.state === "DISABLED") {
+      return h("span", { class: "pill bad", title: p.reason || "" }, "o'chirilgan: " + (p.reason || "xato"));
+    }
+    if (p.state === "COOLING") {
+      return h("span", { class: "pill mid", title: formatDate(p.coolingDownUntil) }, (p.reason || "kutmoqda") + ", " + clock(p.coolingDownUntil) + " gacha");
+    }
+    return h("span", { class: "pill good" }, "faol");
+  };
+  const lastUsed = providers.find(p => p.lastUsed);
   const rows = providers.map(p => h("tr", null,
-    h("td", null, p.name),
-    h("td", null, p.configured ? h("span", { class: "pill good" }, "sozlangan") : h("span", { class: "pill" }, "kalit yo'q")),
-    h("td", null, p.coolingDownUntil ? "limit: " + formatDate(p.coolingDownUntil) + " gacha" : "tayyor")));
+    h("td", null, providerLabel(p.name)),
+    h("td", null, stateCell(p)),
+    h("td", null, p.lastUsed ? h("strong", null, "oxirgi javob" + (p.lastModel ? " (" + p.lastModel + ")" : "")) : "")));
+  const lastInfo = h("p", { class: "muted small" }, lastUsed
+    ? "Oxirgi javobni " + providerLabel(lastUsed.name) + " berdi, " + formatDate(lastUsed.lastUsedAt) + "."
+    : "Server ishga tushgandan beri AI hali javob bermagan.");
 
   const jobBox = h("div");
   const startBtn = h("button", { class: "btn", type: "button" }, "Yetishmagan tushuntirishlarni yaratish");
@@ -74,7 +92,7 @@ export async function adminView(ctx) {
   fill(ctx.el,
     h("h1", null, "Admin panel"),
     h("section", { class: "card" }, h("h2", null, "AI provayderlar"),
-      h("table", { class: "table" }, h("thead", null, h("tr", null, h("th", null, "Provayder"), h("th", null, "Kalit"), h("th", null, "Holat"))), h("tbody", null, rows))),
+      h("table", { class: "table" }, h("thead", null, h("tr", null, h("th", null, "Provayder"), h("th", null, "Holat"), h("th", null, ""))), h("tbody", null, rows)), lastInfo),
     h("section", { class: "card" }, h("h2", null, "Dars tushuntirishlari"),
       h("p", { class: "muted" }, "Har bir dars tushuntirishi AI orqali bir marta yaratiladi va bazada saqlanadi. Alohida darsni tahrirlash uchun dars sahifasidagi \"Tahrirlash\" tugmasini bosing."),
       startBtn, jobBox),

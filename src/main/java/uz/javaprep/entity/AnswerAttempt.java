@@ -52,4 +52,7 @@ public class AnswerAttempt extends BaseEntity {
 
     @Column(length = 50)
     private String provider;
+
+    @Column(length = 100)
+    private String model;
 }

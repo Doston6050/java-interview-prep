@@ -59,7 +59,7 @@ public class AnswerEvaluator {
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             AiResponse response = router.complete(request);
             try {
-                return parse(response.content(), response.provider());
+                return parse(response.content(), response.provider(), response.model());
             } catch (AiInvalidResponseException ex) {
                 log.warn("Invalid evaluation from {} (attempt {}): {}", response.provider(), attempt, ex.getMessage());
 
@@ -69,6 +69,10 @@ public class AnswerEvaluator {
     }
 
     EvaluationResult parse(String raw, String provider) {
+        return parse(raw, provider, null);
+    }
+
+    EvaluationResult parse(String raw, String provider, String model) {
         JsonNode node = JsonExtractor.parseObject(objectMapper, raw);
         JsonNode scoreNode = node.get("score");
         if (scoreNode == null || !scoreNode.isNumber()) {
@@ -87,6 +91,7 @@ public class AnswerEvaluator {
                 JsonExtractor.requireText(node, "fullAnswer"),
                 JsonExtractor.optionalText(node, "code"),
                 JsonExtractor.requireText(node, "followUp"),
-                provider);
+                provider,
+                model);
     }
 }

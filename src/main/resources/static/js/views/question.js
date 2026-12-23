@@ -17,6 +17,11 @@ function spokenAttempt(a) {
   return [a.score != null ? "10 dan " + a.score + " ball." : "", a.verdict, part("To'g'ri aytilgan", a.correct), part("Yetishmayapti", a.missing), part("Xato", a.wrong), a.fullAnswer ? "To'liq javob. " + a.fullAnswer : ""].filter(Boolean).join("\n");
 }
 
+export function providerLabel(name) {
+  const labels = { claude: "Claude", gemini: "Gemini", groq: "Groq", openrouter: "OpenRouter", ollama: "Ollama" };
+  return labels[name] || name;
+}
+
 export function attemptResult(attempt, options) {
   const opts = options || {};
   const box = h("div", { class: "card view-enter", tabindex: "-1" },
@@ -25,7 +30,8 @@ export function attemptResult(attempt, options) {
       h("div", { style: { flex: "1", minWidth: "220px" } },
         attempt.parentAttemptId ? h("p", { class: "muted small" }, "Qo'shimcha savolga javob") : null,
         h("p", { class: "verdict", html: inline(attempt.verdict) }),
-        speakButton(() => spokenAttempt(attempt)))),
+        speakButton(() => spokenAttempt(attempt)),
+        attempt.provider ? h("p", { class: "muted small evaluated-by", title: attempt.model || "" }, "Baholadi: " + providerLabel(attempt.provider)) : null)),
     h("div", { class: "feedback" },
       listSection("ok", "To'g'ri aytilgan", attempt.correct),
       listSection("miss", "Yetishmayapti", attempt.missing),
