@@ -130,6 +130,56 @@ function fontSize(label, w, hgt) {
   return Math.max(1.8, Math.min(3.4, (w * 1.8) / len, hgt * 0.45));
 }
 
+const LABEL_FONT = 2.4;
+
+function overlap(r, s) {
+  const w = Math.min(r.x + r.w, s.x + s.w) - Math.max(r.x, s.x);
+  const hh = Math.min(r.y + r.h, s.y + s.h) - Math.max(r.y, s.y);
+  return w > 0 && hh > 0 ? w * hh : 0;
+}
+
+function labelBox(text, p1, p2, obstacles, placed) {
+  const w = Math.max(4, String(text).length * LABEL_FONT * 0.56 + 2);
+  const hgt = LABEL_FONT + 1.4;
+  const dx = p2.x - p1.x;
+  const dy = p2.y - p1.y;
+  const len = Math.sqrt(dx * dx + dy * dy) || 1;
+  let nx = -dy / len;
+  let ny = dx / len;
+  if (ny > 0 || (ny === 0 && nx > 0)) {
+    nx = -nx;
+    ny = -ny;
+  }
+  const reach = Math.abs(nx) * w / 2 + Math.abs(ny) * hgt / 2 + 1.3;
+  const candidates = [];
+  for (const t of [0.5, 0.4, 0.6, 0.3, 0.7]) {
+    for (const side of [1, -1]) {
+      for (const extra of [0, 2.5, 5]) {
+        const d = side * (reach + extra);
+        candidates.push({ x: p1.x + dx * t + nx * d - w / 2, y: p1.y + dy * t + ny * d - hgt / 2, w, h: hgt });
+      }
+    }
+  }
+  let best = candidates[0];
+  let bestScore = Infinity;
+  candidates.forEach((c, i) => {
+    let score = i * 0.01;
+    for (const o of obstacles) {
+      score += overlap(c, o) * 10;
+    }
+    for (const o of placed) {
+      score += overlap(c, o) * 10;
+    }
+    const out = Math.max(0, -c.x) + Math.max(0, c.x + c.w - 100) + Math.max(0, -c.y) + Math.max(0, c.y + c.h - 60);
+    score += out * 20;
+    if (score < bestScore) {
+      bestScore = score;
+      best = c;
+    }
+  });
+  return best;
+}
+
 function edgePoint(g, kind, towardX, towardY) {
   const cx = g.x + g.w / 2;
   const cy = g.y + g.h / 2;
@@ -238,6 +288,17 @@ export function animation(block) {
       el.classList.add("enter");
       setTimeout(() => el.remove(), 300);
     });
+    const containers = containerIds([...byId.values()]);
+    const obstacles = [];
+    for (const item of byId.values()) {
+      const g = geometry(item);
+      if (containers.has(item.id)) {
+        obstacles.push({ x: g.x - 1, y: g.y - 1, w: g.w + 2, h: 2 }, { x: g.x - 1, y: g.y + g.h - 1, w: g.w + 2, h: 2 }, { x: g.x - 1, y: g.y - 1, w: 2, h: g.h + 2 }, { x: g.x + g.w - 1, y: g.y - 1, w: 2, h: g.h + 2 }, { x: g.x, y: g.y, w: g.w, h: 8 });
+      } else {
+        obstacles.push(g);
+      }
+    }
+    const placed = [];
     for (const item of items) {
       if (item.kind !== "arrow") {
         continue;
@@ -257,11 +318,15 @@ export function animation(block) {
       line.style.stroke = color;
       group.appendChild(line);
       if (item.label) {
-        const label = svg("text", { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 - 1.4, "text-anchor": "middle" });
-        label.style.fontSize = "2.6px";
-        label.style.fill = "var(--text-soft)";
+        const box = labelBox(item.label, p1, p2, obstacles, placed);
+        placed.push(box);
+        const pill = svg("rect", { x: box.x, y: box.y, width: box.w, height: box.h, rx: box.h / 2, class: "arrow-pill" });
+        pill.style.stroke = color;
+        const label = svg("text", { x: box.x + box.w / 2, y: box.y + box.h / 2, "text-anchor": "middle", "dominant-baseline": "central" });
+        label.style.fontSize = LABEL_FONT + "px";
+        label.style.fill = "var(--text)";
         label.textContent = item.label;
-        group.appendChild(label);
+        group.append(pill, label);
       }
       arrowLayer.appendChild(group);
       requestAnimationFrame(() => requestAnimationFrame(() => group.classList.remove("enter")));

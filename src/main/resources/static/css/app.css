@@ -325,6 +325,7 @@ code.inline {
 .shape text { transition: x .7s var(--ease), y .7s var(--ease); }
 .shape.enter { opacity: 0; }
 .arrow { transition: opacity .45s var(--ease) .35s; }
+.arrow-pill { fill: var(--surface); stroke-width: 0.3; }
 .arrow.enter { opacity: 0; }
 .arrow line { transition: x1 .7s var(--ease), y1 .7s var(--ease), x2 .7s var(--ease), y2 .7s var(--ease); }
 

@@ -1,4 +1,4 @@
-const CACHE = "jip-shell-v6";
+const CACHE = "jip-shell-v7";
 const SHELL = [
   "./",
   "index.html",
