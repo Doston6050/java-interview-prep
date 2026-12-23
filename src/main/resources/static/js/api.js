@@ -3,6 +3,7 @@ const KEY = "jip.session";
 
 let session = load();
 let refreshing = null;
+let authConfigPromise = null;
 const listeners = new Set();
 
 function load() {
@@ -164,6 +165,18 @@ export const api = {
   },
   async register(fullName, email, password) {
     auth.set(await json("POST", "/api/auth/register", { fullName, email, password }));
+  },
+  async google(credential) {
+    auth.set(await json("POST", "/api/auth/google", { credential }));
+  },
+  authConfig() {
+    if (!authConfigPromise) {
+      authConfigPromise = json("GET", "/api/auth/config").catch(err => {
+        authConfigPromise = null;
+        throw err;
+      });
+    }
+    return authConfigPromise;
   },
   async logout() {
     const token = session && session.refreshToken;

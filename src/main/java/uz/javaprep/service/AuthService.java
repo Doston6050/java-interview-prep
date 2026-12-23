@@ -15,6 +15,8 @@ import uz.javaprep.exception.ApiException;
 import uz.javaprep.mapper.UserMapper;
 import uz.javaprep.repository.RefreshTokenRepository;
 import uz.javaprep.repository.UserRepository;
+import uz.javaprep.security.GoogleIdentity;
+import uz.javaprep.security.GoogleTokenVerifier;
 import uz.javaprep.security.JwtService;
 
 import java.nio.charset.StandardCharsets;
@@ -38,6 +40,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final JwtProperties jwtProperties;
     private final UserMapper userMapper;
+    private final GoogleTokenVerifier googleTokenVerifier;
 
     @Transactional
     public TokenResponse register(RegisterRequest request) {
@@ -57,8 +60,26 @@ public class AuthService {
     @Transactional
     public TokenResponse login(LoginRequest request) {
         User user = userRepository.findByEmailIgnoreCase(normalize(request.email()))
-                .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
                 .orElseThrow(() -> ApiException.unauthorized("Email yoki parol noto'g'ri"));
+        if (user.getPasswordHash() == null) {
+            throw ApiException.badRequest("Bu akkaunt Google orqali ochilgan. \"Google orqali kirish\" tugmasidan foydalaning");
+        }
+        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+            throw ApiException.unauthorized("Email yoki parol noto'g'ri");
+        }
+        if (!user.isEnabled()) {
+            throw ApiException.forbidden("Foydalanuvchi bloklangan");
+        }
+        return issueTokens(user);
+    }
+
+    @Transactional
+    public TokenResponse googleLogin(String credential) {
+        GoogleIdentity identity = googleTokenVerifier.verify(credential);
+        String email = normalize(identity.email());
+        User user = userRepository.findByGoogleSub(identity.subject())
+                .or(() -> userRepository.findByEmailIgnoreCase(email).map(existing -> link(existing, identity.subject())))
+                .orElseGet(() -> createGoogleUser(identity, email));
         if (!user.isEnabled()) {
             throw ApiException.forbidden("Foydalanuvchi bloklangan");
         }
@@ -87,6 +108,24 @@ public class AuthService {
     @Transactional
     public void logout(String rawToken) {
         refreshTokenRepository.findByTokenHash(hash(rawToken)).ifPresent(t -> t.setRevoked(true));
+    }
+
+    private User link(User user, String subject) {
+        if (user.getGoogleSub() != null && !user.getGoogleSub().equals(subject)) {
+            throw ApiException.conflict("Bu email boshqa Google akkauntiga bog'langan");
+        }
+        user.setGoogleSub(subject);
+        return user;
+    }
+
+    private User createGoogleUser(GoogleIdentity identity, String email) {
+        User user = new User();
+        user.setEmail(email);
+        user.setGoogleSub(identity.subject());
+        String name = identity.name() == null ? "" : identity.name().strip();
+        user.setFullName(name.isEmpty() ? email.substring(0, email.indexOf('@') > 0 ? email.indexOf('@') : email.length()) : name);
+        user.setRole(Role.USER);
+        return userRepository.save(user);
     }
 
     private TokenResponse issueTokens(User user) {

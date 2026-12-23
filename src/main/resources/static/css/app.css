@@ -175,6 +175,10 @@ textarea.code-input { font-family: ui-monospace, "Cascadia Code", Consolas, mono
 .auth-card { width: min(420px, 100%); }
 .auth-hero { text-align: center; margin-bottom: 20px; }
 .auth-hero img { width: 64px; height: 64px; animation: float 4s ease-in-out infinite; }
+.auth-divider { display: flex; align-items: center; gap: 12px; color: var(--text-soft); font-size: .85rem; margin: 4px 0; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.google-slot { display: grid; gap: 10px; animation: rise .4s var(--ease) both; }
+.google-btn { min-height: 44px; display: flex; justify-content: center; }
 
 .breadcrumbs { font-size: .88rem; color: var(--text-soft); margin-bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
 .breadcrumbs a { color: var(--text-soft); }

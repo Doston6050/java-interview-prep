@@ -2,14 +2,91 @@ import { api } from "../api.js";
 import { h, busy, toast } from "../ui.js";
 import { go } from "../app.js";
 
-function shell(title, subtitle, form, footer) {
+const GSI_SRC = "https://accounts.google.com/gsi/client";
+let gsiPromise = null;
+
+function loadGsi() {
+  if (window.google && window.google.accounts && window.google.accounts.id) {
+    return Promise.resolve(window.google);
+  }
+  if (!gsiPromise) {
+    gsiPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = GSI_SRC;
+      script.async = true;
+      script.onload = () => resolve(window.google);
+      script.onerror = () => {
+        gsiPromise = null;
+        script.remove();
+        reject(new Error("Google skripti yuklanmadi"));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return gsiPromise;
+}
+
+function googleSection(mode, error) {
+  const target = h("div", { class: "google-btn" });
+  const slot = h("div", { class: "google-slot", hidden: true }, h("div", { class: "auth-divider" }, "yoki"), target);
+  mountGoogle(slot, target, mode, error);
+  return slot;
+}
+
+async function mountGoogle(slot, target, mode, error) {
+  let clientId = null;
+  let google;
+  try {
+    const config = await api.authConfig();
+    clientId = config && config.googleClientId;
+    if (!clientId) {
+      return;
+    }
+    google = await loadGsi();
+  } catch {
+    return;
+  }
+  if (!slot.isConnected || !google) {
+    return;
+  }
+  google.accounts.id.initialize({
+    client_id: clientId,
+    ux_mode: "popup",
+    context: mode === "register" ? "signup" : "signin",
+    callback: async response => {
+      error.textContent = "";
+      slot.setAttribute("aria-busy", "true");
+      try {
+        await api.google(response.credential);
+        toast("Xush kelibsiz!", "ok");
+        go("/");
+      } catch (err) {
+        error.textContent = err.message;
+      } finally {
+        slot.removeAttribute("aria-busy");
+      }
+    }
+  });
+  slot.hidden = false;
+  const width = Math.round(target.getBoundingClientRect().width) || 320;
+  google.accounts.id.renderButton(target, {
+    theme: document.documentElement.dataset.theme === "dark" ? "filled_black" : "outline",
+    size: "large",
+    shape: "pill",
+    text: mode === "register" ? "signup_with" : "signin_with",
+    locale: "uz",
+    width: Math.min(400, Math.max(200, width))
+  });
+}
+
+function shell(title, subtitle, form, footer, extra) {
   return h("div", { class: "auth-wrap" },
     h("div", { class: "auth-card" },
       h("div", { class: "auth-hero" },
         h("img", { src: "icons/icon.svg", alt: "" }),
         h("h1", null, title),
         h("p", { class: "muted" }, subtitle)),
-      h("div", { class: "card" }, form),
+      h("div", { class: "card" }, form, extra),
       h("p", { class: "muted", style: { textAlign: "center" } }, footer)));
 }
 
@@ -40,7 +117,7 @@ export async function loginView(ctx) {
     }
   });
   ctx.el.appendChild(shell("Java Interview Prep", "Darslarni o'qing, savollarga javob bering, AI baholaydi.", form,
-    ["Akkauntingiz yo'qmi? ", h("a", { href: "#/register" }, "Ro'yxatdan o'ting")]));
+    ["Akkauntingiz yo'qmi? ", h("a", { href: "#/register" }, "Ro'yxatdan o'ting")], googleSection("login", error)));
   form.querySelector("input").focus();
 }
 
@@ -72,6 +149,6 @@ export async function registerView(ctx) {
     }
   });
   ctx.el.appendChild(shell("Ro'yxatdan o'tish", "Bir daqiqada akkaunt yarating.", form,
-    ["Akkauntingiz bormi? ", h("a", { href: "#/login" }, "Kirish")]));
+    ["Akkauntingiz bormi? ", h("a", { href: "#/login" }, "Kirish")], googleSection("register", error)));
   form.querySelector("input").focus();
 }
