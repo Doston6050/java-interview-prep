@@ -201,7 +201,7 @@ function chunks(text, max) {
   return result;
 }
 
-const RATES = [0.75, 1, 1.25, 1.5, 2];
+const RATES = [1, 1.25, 1.5, 2];
 const RATE_KEY = "jip-speech-rate";
 let activeAudio = null;
 
