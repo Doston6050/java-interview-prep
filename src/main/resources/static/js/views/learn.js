@@ -2,6 +2,7 @@ import { api, auth } from "../api.js";
 import { h, skeleton, progressBar, scorePill, stagger, countUp, busy, toast, inline, reducedMotion, fill } from "../ui.js";
 import { renderBlocks } from "../blocks.js";
 import { refreshBadges } from "../app.js";
+import { micButton, speakButton } from "../voice.js";
 
 function statTile(value, label, decimals) {
   const n = h("div", { class: "n" }, "0");
@@ -90,7 +91,8 @@ export async function lessonView(ctx) {
   try {
     const content = await api.get("/api/lessons/" + id + "/content");
     if (ctx.alive()) {
-      fill(contentBox, renderBlocks(content.blocks));
+      const lessonText = () => content.blocks.filter(b => b.type === "TEXT").map(b => (b.title ? b.title + ".\n" : "") + b.text).join("\n\n");
+      fill(contentBox, h("div", { class: "row lesson-voice" }, speakButton(lessonText, { label: "🔊 Darsni o'qib berish", browserOnly: true })), renderBlocks(content.blocks));
     }
   } catch (err) {
     if (!ctx.alive()) {
@@ -151,13 +153,16 @@ export function tutorPanel(lessonId, questionId) {
   const input = h("textarea", { rows: 2, maxlength: 3000, placeholder: "Nimani tushunmadingiz? Masalan: equals va == farqini oddiyroq tushuntiring", style: { minHeight: "70px" }, "aria-label": "Savolingiz" });
   const send = h("button", { class: "btn", type: "submit" }, "Yuborish");
   const clear = h("button", { class: "btn btn-ghost btn-sm", type: "button" }, "Tozalash");
-  const form = h("form", { class: "form", style: { marginTop: "12px" } }, input, h("div", { class: "row" }, send, h("span", { class: "spacer" }), clear));
+  const form = h("form", { class: "form", style: { marginTop: "12px" } }, input, h("div", { class: "row" }, send, micButton(input), h("span", { class: "spacer" }), clear));
   const details = h("details", { class: "card" },
     h("summary", { style: { cursor: "pointer", fontWeight: "700" } }, "Tushunmadim — AI ustozdan so'rang"),
     h("div", { style: { marginTop: "12px" } }, chat, form));
   let loaded = false;
 
-  const bubble = m => h("div", { class: "msg " + (String(m.role).toLowerCase() === "user" ? "user" : "assistant") }, m.content);
+  const bubble = m => {
+    const mine = String(m.role).toLowerCase() === "user";
+    return h("div", { class: "msg " + (mine ? "user" : "assistant") }, m.content, mine ? null : h("div", { class: "msg-tools" }, speakButton(() => m.content)));
+  };
 
   const scroll = () => chat.scrollTo({ top: chat.scrollHeight, behavior: reducedMotion() ? "auto" : "smooth" });
 

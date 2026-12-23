@@ -3,12 +3,18 @@ import { h, skeleton, scoreRing, scorePill, richEl, inline, busy, toast, formatD
 import { codeBlock } from "../blocks.js";
 import { refreshBadges } from "../app.js";
 import { tutorPanel } from "./learn.js";
+import { micButton, speakButton } from "../voice.js";
 
 function listSection(cls, title, items) {
   if (!items || !items.length) {
     return null;
   }
   return h("section", { class: cls }, h("h3", null, title), h("ul", null, items.map(i => h("li", { html: inline(i) }))));
+}
+
+function spokenAttempt(a) {
+  const part = (title, items) => (items && items.length ? title + ": " + items.join(". ") + "." : "");
+  return [a.score != null ? "10 dan " + a.score + " ball." : "", a.verdict, part("To'g'ri aytilgan", a.correct), part("Yetishmayapti", a.missing), part("Xato", a.wrong), a.fullAnswer ? "To'liq javob. " + a.fullAnswer : ""].filter(Boolean).join("\n");
 }
 
 export function attemptResult(attempt, options) {
@@ -18,7 +24,8 @@ export function attemptResult(attempt, options) {
       scoreRing(attempt.score),
       h("div", { style: { flex: "1", minWidth: "220px" } },
         attempt.parentAttemptId ? h("p", { class: "muted small" }, "Qo'shimcha savolga javob") : null,
-        h("p", { class: "verdict", html: inline(attempt.verdict) }))),
+        h("p", { class: "verdict", html: inline(attempt.verdict) }),
+        speakButton(() => spokenAttempt(attempt)))),
     h("div", { class: "feedback" },
       listSection("ok", "To'g'ri aytilgan", attempt.correct),
       listSection("miss", "Yetishmayapti", attempt.missing),
@@ -40,7 +47,7 @@ function followUpForm(attempt, container) {
     h("h3", null, "Qo'shimcha savol"),
     h("p", { html: inline(attempt.followUp) }),
     input,
-    h("div", { class: "row" }, submit));
+    h("div", { class: "row" }, submit, micButton(input)));
   bindCtrlEnter(input, form);
   form.addEventListener("submit", async e => {
     e.preventDefault();
@@ -100,7 +107,7 @@ export async function questionView(ctx) {
   const input = h("textarea", { maxlength: 6000, placeholder: "Javobingizni o'z so'zlaringiz bilan yozing. Ctrl+Enter — yuborish.", "aria-label": "Javobingiz" });
   const submit = h("button", { class: "btn", type: "submit" }, "Javobni tekshirish");
   const counter = h("span", { class: "muted small" }, "0/6000");
-  const form = h("form", { class: "form" }, input, h("div", { class: "row" }, submit, h("span", { class: "spacer" }), counter));
+  const form = h("form", { class: "form" }, input, h("div", { class: "row" }, submit, micButton(input), h("span", { class: "spacer" }), counter));
   input.addEventListener("input", () => { counter.textContent = input.value.length + "/6000"; });
   bindCtrlEnter(input, form);
   form.addEventListener("submit", async e => {

@@ -73,7 +73,7 @@ class LessonAudioControllerTest {
                 .andExpect(content().contentType("audio/mpeg"))
                 .andExpect(content().bytes(new byte[]{9, 8, 7}));
         mvc.perform(get("/api/lessons/" + lessonId + "/audio").header("Authorization", auth)).andExpect(status().isOk());
-        verify(ttsProvider, times(1)).synthesize(argThat(t -> t.contains("Birinchi matn") && t.contains("Kod izohi") && !t.contains("SECRET_CODE")), eq("zamira"));
+        verify(ttsProvider, times(1)).synthesize(argThat(t -> t.contains("Birinchi matn") && !t.contains("Kod izohi") && !t.contains("SECRET_CODE")), eq("zamira"));
 
         mvc.perform(get("/api/lessons/" + lessonId + "/audio/status").header("Authorization", auth))
                 .andExpect(jsonPath("$.ready").value(true));

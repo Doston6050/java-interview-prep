@@ -2,6 +2,7 @@ import { api } from "../api.js";
 import { h, skeleton, scorePill, stagger, busy, toast, inline, formatDate, countUp, progressBar, fill } from "../ui.js";
 import { go, refreshBadges } from "../app.js";
 import { attemptResult, bindCtrlEnter, reveal } from "./question.js";
+import { micButton } from "../voice.js";
 
 export async function mockListView(ctx) {
   ctx.el.appendChild(skeleton(5));
@@ -95,7 +96,7 @@ function renderQuestion(ctx, interview) {
   }
   const input = h("textarea", { maxlength: 6000, placeholder: "Javobingiz. Ctrl+Enter — yuborish.", "aria-label": "Javobingiz" });
   const submit = h("button", { class: "btn", type: "submit" }, "Javob berish");
-  const form = h("form", { class: "form" }, input, h("div", { class: "row" }, submit, h("span", { class: "spacer" }), finish));
+  const form = h("form", { class: "form" }, input, h("div", { class: "row" }, submit, micButton(input), h("span", { class: "spacer" }), finish));
   const result = h("div");
   bindCtrlEnter(input, form);
   form.addEventListener("submit", async e => {

@@ -456,3 +456,14 @@ table.table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .idle-actions .btn { min-width: 130px; }
 @keyframes idle-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes idle-swing { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+.mic-wrap { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.mic-interim { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: italic; }
+.mic-btn.recording { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); border-color: var(--danger); animation: mic-pulse 1.4s ease-in-out infinite; }
+@keyframes mic-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 35%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
+.speak-btn[aria-pressed="true"] { color: var(--primary); border-color: var(--primary); }
+.speak-btn.speak-off { opacity: .55; cursor: help; pointer-events: auto; }
+.msg-tools { margin-top: 6px; white-space: normal; }
+.msg-tools .btn-sm { padding: 3px 10px; font-size: .8rem; }
+.lesson-voice { margin-bottom: 8px; }
+.lesson-voice:not(:has(.speak-btn:not([hidden]))) { display: none; }
+@media (prefers-reduced-motion: reduce) { .mic-btn.recording { animation: none; } }

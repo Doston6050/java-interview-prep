@@ -182,6 +182,19 @@ export const api = {
   put: (path, body) => json("PUT", path, body),
   patch: (path, body) => json("PATCH", path, body),
   del: path => json("DELETE", path),
+  async postBlob(path, body) {
+    const res = await send(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, false);
+    if (!res.ok) {
+      let data = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+      throw new ApiError(res.status, data);
+    }
+    return res.blob();
+  },
   async blob(path) {
     const res = await send(path, { method: "GET" }, false);
     if (!res.ok) {

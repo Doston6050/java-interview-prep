@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uz.javaprep.ai.ContentBlockValidator;
 import uz.javaprep.ai.TopicExplainer;
-import uz.javaprep.dto.AnimationStep;
 import uz.javaprep.dto.ContentBlock;
 import uz.javaprep.dto.LessonContentDto;
 import uz.javaprep.entity.Lesson;
@@ -114,32 +113,19 @@ public class LessonContentService {
     public static String speechText(List<ContentBlock> blocks) {
         StringBuilder sb = new StringBuilder();
         for (ContentBlock b : blocks) {
+            if (b.type() != ContentBlock.BlockType.TEXT) {
+                continue;
+            }
             if (b.title() != null) {
                 sb.append(b.title()).append(".\n");
             }
-            switch (b.type()) {
-                case TEXT -> sb.append(b.text()).append("\n\n");
-                case CODE -> {
-                    if (b.caption() != null) {
-                        sb.append(b.caption()).append("\n\n");
-                    }
-                }
-                case ANIMATION -> {
-                    if (b.caption() != null) {
-                        sb.append(b.caption()).append("\n");
-                    }
-                    for (AnimationStep step : b.steps()) {
-                        sb.append(step.caption()).append("\n");
-                    }
-                    sb.append("\n");
-                }
-            }
+            sb.append(b.text()).append("\n\n");
         }
         return sb.toString().strip();
     }
 
     public String summary(LessonContent content, int maxChars) {
-        String text = speechText(blocks(content).stream().filter(b -> b.type() == ContentBlock.BlockType.TEXT).toList());
+        String text = speechText(blocks(content));
         return text.length() > maxChars ? text.substring(0, maxChars) : text;
     }
 
