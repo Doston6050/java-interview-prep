@@ -63,7 +63,8 @@ public class TopicExplainer {
         String user = PromptGuard.wrap("lesson", moduleTitle + " / " + lessonTitle, 500) + "\n\n"
                 + PromptGuard.wrap("question", q.toString(), 12000) + "\n\n"
                 + "Shu lesson uchun tushuntirish bloklarini JSON ko'rinishida yoz.";
-        AiRequest request = new AiRequest(List.of(AiMessage.system(SYSTEM_PROMPT), AiMessage.user(user)), true, 0.4, 8192);
+        AiRequest request = new AiRequest(List.of(AiMessage.system(SYSTEM_PROMPT), AiMessage.user(user)), true, 0.4, 8192,
+                AiTask.LESSON, AiSchemas.LESSON);
         for (int attempt = 1; attempt <= 2; attempt++) {
             AiResponse response = router.complete(request);
             try {

@@ -25,6 +25,11 @@ public class AiConfig {
     }
 
     @Bean
+    public ClaudeProvider claudeProvider(ClaudeProperties claudeProperties, AiProperties properties) {
+        return new ClaudeProvider(claudeProperties, properties.defaultCooldown());
+    }
+
+    @Bean
     public GeminiProvider geminiProvider(RestClient aiRestClient, AiProperties properties) {
         return new GeminiProvider(aiRestClient, properties.gemini(), properties.defaultCooldown());
     }

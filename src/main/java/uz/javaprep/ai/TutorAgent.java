@@ -33,7 +33,8 @@ public class TutorAgent {
             context.append("\nLesson tushuntirishidan parcha:\n").append(lessonSummary);
         }
         List<AiMessage> messages = new ArrayList<>();
-        messages.add(AiMessage.system(SYSTEM_PROMPT + "\n" + PromptGuard.wrap("context", context.toString(), 5000)));
+        messages.add(AiMessage.system(SYSTEM_PROMPT));
+        messages.add(AiMessage.system(PromptGuard.wrap("context", context.toString(), 5000)));
         for (AiMessage m : history) {
             if (m.role() == AiRole.USER) {
                 messages.add(AiMessage.user(PromptGuard.wrap("user_message", m.content(), 3000)));
@@ -42,6 +43,6 @@ public class TutorAgent {
             }
         }
         messages.add(AiMessage.user(PromptGuard.wrap("user_message", userMessage, 3000)));
-        return router.complete(AiRequest.text(messages, 1500)).content().strip();
+        return router.complete(new AiRequest(messages, false, 0.5, 1500, AiTask.TUTOR, null)).content().strip();
     }
 }

@@ -18,9 +18,12 @@ public record AiProperties(
 
     public AiProperties {
         if (providerOrder == null || providerOrder.isEmpty()) {
-            providerOrder = List.of("gemini", "groq", "openrouter", "ollama");
+            providerOrder = List.of("claude", "gemini", "groq", "openrouter", "ollama");
         }
         providerOrder = providerOrder.stream().map(s -> s.strip().toLowerCase()).filter(s -> !s.isEmpty()).toList();
+        if (!providerOrder.contains("claude")) {
+            providerOrder = java.util.stream.Stream.concat(java.util.stream.Stream.of("claude"), providerOrder.stream()).toList();
+        }
         if (dailyLimit <= 0) {
             dailyLimit = 50;
         }

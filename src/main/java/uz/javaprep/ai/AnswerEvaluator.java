@@ -54,8 +54,7 @@ public class AnswerEvaluator {
         List<AiMessage> messages = new ArrayList<>();
         messages.add(AiMessage.system(SYSTEM_PROMPT));
         messages.add(AiMessage.user(user.toString()));
-        AiRequest request = AiRequest.json(messages, 2048);
-
+        AiRequest request = AiRequest.json(messages, 2048, AiTask.EVALUATION, AiSchemas.EVALUATION);
 
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             AiResponse response = router.complete(request);
