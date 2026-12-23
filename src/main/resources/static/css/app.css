@@ -474,3 +474,10 @@ table.table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .callout-analogy { --c: var(--accent); }
 .callout-mistake { --c: var(--danger); }
 .callout-interview { --c: var(--success); }
+.speak-wrap { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rate-group { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--surface); }
+.rate-group[hidden], .speak-wrap:not(.rate-always):not(.playing) .rate-group { display: none; }
+.rate-opt { border: 0; background: transparent; color: var(--text-soft); font: inherit; font-size: .78rem; padding: 3px 9px; cursor: pointer; }
+.rate-opt + .rate-opt { border-left: 1px solid var(--border); }
+.rate-opt[aria-pressed="true"] { background: var(--primary); color: #fff; font-weight: 700; }
+.rate-opt:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }

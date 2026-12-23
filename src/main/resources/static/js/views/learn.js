@@ -92,7 +92,7 @@ export async function lessonView(ctx) {
     const content = await api.get("/api/lessons/" + id + "/content");
     if (ctx.alive()) {
       const lessonText = () => content.blocks.filter(b => TEXT_TYPES.has(b.type)).map(b => (b.title ? b.title + ".\n" : "") + b.text).join("\n\n");
-      fill(contentBox, h("div", { class: "row lesson-voice" }, speakButton(lessonText, { label: "🔊 Darsni o'qib berish", browserOnly: true })), renderBlocks(content.blocks));
+      fill(contentBox, h("div", { class: "row lesson-voice" }, speakButton(lessonText, { label: "🔊 Darsni o'qib berish", browserOnly: true, alwaysRate: true })), renderBlocks(content.blocks));
     }
   } catch (err) {
     if (!ctx.alive()) {

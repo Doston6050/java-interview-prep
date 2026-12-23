@@ -201,6 +201,36 @@ function chunks(text, max) {
   return result;
 }
 
+const RATES = [0.75, 1, 1.25, 1.5];
+const RATE_KEY = "jip-speech-rate";
+let activeAudio = null;
+
+export function speechRate() {
+  const saved = Number(localStorage.getItem(RATE_KEY));
+  return RATES.includes(saved) ? saved : 1;
+}
+
+function setSpeechRate(rate) {
+  localStorage.setItem(RATE_KEY, String(rate));
+  if (activeAudio) {
+    activeAudio.playbackRate = rate;
+  }
+  document.querySelectorAll(".rate-opt").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.rate) === rate)));
+}
+
+function rateControl() {
+  const buttons = RATES.map(rate => h("button", {
+    type: "button",
+    class: "rate-opt",
+    "data-rate": String(rate),
+    "aria-pressed": String(rate === speechRate()),
+    title: "O'qish tezligi " + rate + "x",
+    onclick: () => setSpeechRate(rate)
+  }, rate + "x"));
+  const group = h("span", { class: "rate-group", role: "group", "aria-label": "O'qish tezligi" }, buttons);
+  return group;
+}
+
 export function stopSpeaking() {
   if (activeStop) {
     activeStop();
@@ -212,22 +242,20 @@ async function speakBrowser(text, onEnd) {
   speechSynthesis.cancel();
   const parts = chunks(await spokenText(text), 220);
   let cancelled = false;
-  if (!parts.length) {
-    onEnd();
-    return () => {};
-  }
-  parts.forEach((part, i) => {
-    const u = new SpeechSynthesisUtterance(part);
+  let index = 0;
+  const next = () => {
+    if (cancelled) {
+      return;
+    }
+    if (index >= parts.length) {
+      onEnd();
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(parts[index++]);
     u.voice = voice;
     u.lang = voice.lang;
-    u.rate = 1;
-    if (i === parts.length - 1) {
-      u.onend = () => {
-        if (!cancelled) {
-          onEnd();
-        }
-      };
-    }
+    u.rate = speechRate();
+    u.onend = next;
     u.onerror = e => {
       if (e.error !== "interrupted" && e.error !== "canceled" && !cancelled) {
         cancelled = true;
@@ -235,7 +263,8 @@ async function speakBrowser(text, onEnd) {
       }
     };
     speechSynthesis.speak(u);
-  });
+  };
+  next();
   return () => {
     cancelled = true;
     speechSynthesis.cancel();
@@ -246,8 +275,13 @@ async function speakServer(text, onEnd) {
   const blob = await api.postBlob("/api/speech", { text: text.slice(0, SERVER_MAX) });
   const url = URL.createObjectURL(blob);
   const audio = new Audio(url);
+  audio.playbackRate = speechRate();
+  activeAudio = audio;
   const done = () => {
     URL.revokeObjectURL(url);
+    if (activeAudio === audio) {
+      activeAudio = null;
+    }
     onEnd();
   };
   audio.addEventListener("ended", done, { once: true });
@@ -255,6 +289,9 @@ async function speakServer(text, onEnd) {
   return () => {
     audio.pause();
     URL.revokeObjectURL(url);
+    if (activeAudio === audio) {
+      activeAudio = null;
+    }
   };
 }
 
@@ -263,6 +300,9 @@ export function speakButton(getText, options) {
   const label = opts.label || "🔊 Eshitish";
   const button = h("button", { class: "btn btn-ghost btn-sm speak-btn", type: "button", hidden: true, "aria-pressed": "false" }, label);
   let stopFn = null;
+  const rate = rateControl();
+  rate.hidden = true;
+  const wrap = h("span", { class: "speak-wrap" + (opts.alwaysRate ? " rate-always" : "") }, button, rate);
 
   const reset = () => {
     stopFn = null;
@@ -272,6 +312,7 @@ export function speakButton(getText, options) {
     button.textContent = label;
     button.setAttribute("aria-pressed", "false");
     button.disabled = false;
+    wrap.classList.remove("playing");
   };
 
   const halt = () => {
@@ -294,6 +335,7 @@ export function speakButton(getText, options) {
       return;
     }
     button.hidden = false;
+    rate.hidden = false;
     button.title = mode === "browser" ? "Brauzerning o'zbekcha ovozi bilan o'qiladi" : "Server ovozi bilan o'qiladi";
     button.addEventListener("click", async () => {
       if (stopFn) {
@@ -310,6 +352,7 @@ export function speakButton(getText, options) {
         activeRecognition();
       }
       activeStop = halt;
+      wrap.classList.add("playing");
       button.setAttribute("aria-pressed", "true");
       button.textContent = "■ To'xtatish";
       try {
@@ -328,7 +371,7 @@ export function speakButton(getText, options) {
       }
     });
   });
-  return button;
+  return wrap;
 }
 
 window.addEventListener("hashchange", () => {
