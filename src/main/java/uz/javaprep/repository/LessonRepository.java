@@ -15,6 +15,9 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
 
     long countByModuleId(Long moduleId);
 
+    @Query("select l from Lesson l join fetch l.module where l.id = :id")
+    Optional<Lesson> findWithModule(Long id);
+
     @Query("select l.module.id, count(l) from Lesson l group by l.module.id")
     List<Object[]> countGroupedByModule();
 }
