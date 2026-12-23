@@ -4,6 +4,23 @@ const KEY = "jip.session";
 let session = load();
 let refreshing = null;
 let authConfigPromise = null;
+let refreshGuard = () => true;
+const PUBLIC_AUTH = ["/api/auth/login", "/api/auth/register", "/api/auth/refresh", "/api/auth/logout", "/api/auth/google", "/api/auth/config", "/api/auth/password/"];
+
+export function setRefreshGuard(fn) {
+  refreshGuard = fn;
+}
+
+function isPublicAuth(path) {
+  return PUBLIC_AUTH.some(p => path.startsWith(p));
+}
+
+window.addEventListener("storage", e => {
+  if (e.key === KEY) {
+    session = load();
+    listeners.forEach(fn => fn(session));
+  }
+});
 const listeners = new Set();
 
 function load() {
@@ -85,6 +102,9 @@ async function refresh() {
   if (!session || !session.refreshToken) {
     throw new ApiError(401, null);
   }
+  if (!refreshGuard()) {
+    throw new ApiError(401, null);
+  }
   if (!refreshing) {
     const token = session.refreshToken;
     refreshing = fetch(BASE + "/api/auth/refresh", {
@@ -93,8 +113,17 @@ async function refresh() {
       body: JSON.stringify({ refreshToken: token })
     }).then(async res => {
       if (!res.ok) {
+        let body = null;
+        try {
+          body = await res.json();
+        } catch {
+          body = null;
+        }
+        if (body && body.message && body.message.includes("harakat")) {
+          sessionStorage.setItem("jip.logoutReason", body.message);
+        }
         auth.clear();
-        throw new ApiError(401, null);
+        throw new ApiError(401, body);
       }
       auth.set(await res.json());
     }).finally(() => {
@@ -115,11 +144,11 @@ async function send(path, options, retried) {
   } catch {
     throw new ApiError(0, null);
   }
-  if (res.status === 401 && !retried && session && !path.startsWith("/api/auth/")) {
+  if (res.status === 401 && !retried && session && !isPublicAuth(path)) {
     await refresh();
     return send(path, options, true);
   }
-  if (res.status === 401 && !path.startsWith("/api/auth/")) {
+  if (res.status === 401 && !isPublicAuth(path)) {
     auth.clear();
   }
   return res;

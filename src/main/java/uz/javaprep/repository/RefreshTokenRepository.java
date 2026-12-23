@@ -17,6 +17,14 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     int revokeAllForUser(Long userId);
 
     @Modifying
+    @Query("""
+            update RefreshToken t set t.lastActivityAt = :now
+            where t.sessionId = :sessionId and t.user.id = :userId and t.revoked = false
+              and t.expiresAt > :now and t.lastActivityAt > :idleSince
+            """)
+    int touchSession(String sessionId, Long userId, Instant now, Instant idleSince);
+
+    @Modifying
     @Query("delete from RefreshToken t where t.expiresAt < :before")
     int deleteExpired(Instant before);
 }

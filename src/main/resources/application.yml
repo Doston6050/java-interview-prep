@@ -57,7 +57,7 @@ app:
     on-startup: ${IMPORT_ON_STARTUP:true}
   jwt:
     secret: ${JWT_SECRET:}
-    access-ttl: ${JWT_ACCESS_TTL:PT15M}
+    access-ttl: ${JWT_ACCESS_TTL:PT5M}
     refresh-ttl: ${JWT_REFRESH_TTL:P30D}
   password-reset:
     base-url: ${APP_BASE_URL:http://localhost:8080}
@@ -65,6 +65,8 @@ app:
     token-ttl: PT30M
     per-email-per-hour: 3
     per-ip-per-hour: 10
+  session:
+    idle-timeout: ${SESSION_IDLE_TIMEOUT:PT30M}
   google:
     client-id: ${GOOGLE_CLIENT_ID:}
   admin:

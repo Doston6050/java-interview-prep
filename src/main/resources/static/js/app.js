@@ -5,6 +5,7 @@ import { homeView, moduleView, lessonView } from "./views/learn.js";
 import { questionView, randomQuestionView } from "./views/question.js";
 import { reviewView } from "./views/progress.js";
 import { profileView } from "./views/profile.js";
+import { initSession, restoreDrafts } from "./session.js";
 import { mockListView, mockRunView } from "./views/mock.js";
 import { adminView, adminLessonView } from "./views/admin.js";
 
@@ -80,6 +81,9 @@ async function render() {
   };
   try {
     await route.view(ctx);
+    if (ctx.alive()) {
+      restoreDrafts();
+    }
   } catch (err) {
     if (!ctx.alive()) {
       return;
@@ -245,6 +249,7 @@ auth.onChange(session => {
 window.addEventListener("hashchange", render);
 initTheme();
 paintProfile(auth.user);
+initSession();
 render();
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {

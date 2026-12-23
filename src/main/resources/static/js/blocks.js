@@ -292,6 +292,7 @@ export function animation(block) {
         return;
       }
       show(current + 1);
+      document.dispatchEvent(new Event("jip:activity"));
       if (current >= steps.length - 1) {
         stop();
       }

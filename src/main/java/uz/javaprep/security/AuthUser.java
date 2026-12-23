@@ -6,7 +6,11 @@ import uz.javaprep.entity.Role;
 
 import java.util.List;
 
-public record AuthUser(Long id, String email, Role role) {
+public record AuthUser(Long id, String email, Role role, String sessionId) {
+
+    public AuthUser(Long id, String email, Role role) {
+        this(id, email, role, null);
+    }
 
     public List<GrantedAuthority> authorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));

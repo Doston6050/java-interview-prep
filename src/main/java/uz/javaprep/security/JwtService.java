@@ -31,6 +31,10 @@ public class JwtService {
     }
 
     public String createAccessToken(User user) {
+        return createAccessToken(user, null);
+    }
+
+    public String createAccessToken(User user, String sessionId) {
         Instant now = Instant.now();
         return Jwts.builder()
                 .issuer(properties.issuer())
@@ -38,6 +42,7 @@ public class JwtService {
                 .claim("email", user.getEmail())
                 .claim("role", user.getRole().name())
                 .claim("type", "access")
+                .claim("sid", sessionId)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(properties.accessTtl())))
                 .signWith(key)
@@ -56,7 +61,7 @@ public class JwtService {
                 return Optional.empty();
             }
             return Optional.of(new AuthUser(Long.valueOf(claims.getSubject()), claims.get("email", String.class),
-                    Role.valueOf(claims.get("role", String.class))));
+                    Role.valueOf(claims.get("role", String.class)), claims.get("sid", String.class)));
         } catch (JwtException | IllegalArgumentException e) {
             return Optional.empty();
         }

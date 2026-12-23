@@ -5,6 +5,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uz.javaprep.config.JwtProperties;
+import uz.javaprep.config.SessionProperties;
 import uz.javaprep.dto.ChangePasswordRequest;
 import uz.javaprep.dto.LoginRequest;
 import uz.javaprep.dto.RegisterRequest;
@@ -16,6 +17,7 @@ import uz.javaprep.exception.ApiException;
 import uz.javaprep.mapper.UserMapper;
 import uz.javaprep.repository.RefreshTokenRepository;
 import uz.javaprep.repository.UserRepository;
+import uz.javaprep.security.AuthUser;
 import uz.javaprep.security.GoogleIdentity;
 import uz.javaprep.security.GoogleTokenVerifier;
 import uz.javaprep.security.JwtService;
@@ -24,10 +26,12 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -42,6 +46,8 @@ public class AuthService {
     private final JwtProperties jwtProperties;
     private final UserMapper userMapper;
     private final GoogleTokenVerifier googleTokenVerifier;
+    private final SessionProperties sessionProperties;
+    private final Clock clock;
 
     @Transactional
     public TokenResponse register(RegisterRequest request) {
@@ -121,15 +127,37 @@ public class AuthService {
             refreshTokenRepository.revokeAllForUser(token.getUser().getId());
             throw ApiException.unauthorized("Refresh token yaroqsiz");
         }
-        if (token.getExpiresAt().isBefore(Instant.now())) {
+        Instant now = clock.instant();
+        if (token.getExpiresAt().isBefore(now)) {
             throw ApiException.unauthorized("Refresh token muddati tugagan");
+        }
+        if (token.getLastActivityAt().plus(sessionProperties.idleTimeout()).isBefore(now)) {
+            token.setRevoked(true);
+            throw ApiException.unauthorized(idleMessage());
         }
         User user = token.getUser();
         if (!user.isEnabled()) {
             throw ApiException.forbidden("Foydalanuvchi bloklangan");
         }
         token.setRevoked(true);
-        return issueTokens(user);
+        return issueTokens(user, token.getSessionId());
+    }
+
+    @Transactional
+    public void recordActivity(AuthUser authUser) {
+        if (authUser.sessionId() == null) {
+            throw ApiException.unauthorized("Sessiya topilmadi. Qaytadan kiring");
+        }
+        Instant now = clock.instant();
+        int updated = refreshTokenRepository.touchSession(authUser.sessionId(), authUser.id(), now,
+                now.minus(sessionProperties.idleTimeout()));
+        if (updated == 0) {
+            throw ApiException.unauthorized(idleMessage());
+        }
+    }
+
+    private String idleMessage() {
+        return sessionProperties.idleTimeout().toMinutes() + " daqiqa harakat bo'lmagani uchun tizimdan chiqdingiz. Qaytadan kiring";
     }
 
     @Transactional
@@ -159,15 +187,22 @@ public class AuthService {
     }
 
     private TokenResponse issueTokens(User user) {
+        return issueTokens(user, UUID.randomUUID().toString());
+    }
+
+    private TokenResponse issueTokens(User user, String sessionId) {
         byte[] bytes = new byte[48];
         RANDOM.nextBytes(bytes);
         String raw = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        Instant now = clock.instant();
         RefreshToken token = new RefreshToken();
         token.setUser(user);
         token.setTokenHash(hash(raw));
-        token.setExpiresAt(Instant.now().plus(jwtProperties.refreshTtl()));
+        token.setSessionId(sessionId);
+        token.setLastActivityAt(now);
+        token.setExpiresAt(now.plus(jwtProperties.refreshTtl()));
         refreshTokenRepository.save(token);
-        return new TokenResponse(jwtService.createAccessToken(user), raw, "Bearer", jwtService.accessTtlSeconds(), userMapper.toDto(user));
+        return new TokenResponse(jwtService.createAccessToken(user, sessionId), raw, "Bearer", jwtService.accessTtlSeconds(), userMapper.toDto(user));
     }
 
     static String hash(String raw) {

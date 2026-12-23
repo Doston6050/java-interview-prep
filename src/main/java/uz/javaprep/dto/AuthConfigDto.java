@@ -1,4 +1,4 @@
 package uz.javaprep.dto;
 
-public record AuthConfigDto(String googleClientId) {
+public record AuthConfigDto(String googleClientId, long idleTimeoutSeconds) {
 }

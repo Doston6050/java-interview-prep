@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import uz.javaprep.config.GoogleProperties;
+import uz.javaprep.config.SessionProperties;
 import uz.javaprep.dto.AuthConfigDto;
 import uz.javaprep.dto.ForgotPasswordRequest;
 import uz.javaprep.dto.GoogleLoginRequest;
@@ -22,6 +24,7 @@ import uz.javaprep.dto.RefreshRequest;
 import uz.javaprep.dto.RegisterRequest;
 import uz.javaprep.dto.ResetPasswordRequest;
 import uz.javaprep.dto.TokenResponse;
+import uz.javaprep.security.AuthUser;
 import uz.javaprep.service.AuthService;
 import uz.javaprep.service.PasswordResetService;
 
@@ -34,6 +37,7 @@ public class AuthController {
     private final AuthService authService;
     private final GoogleProperties googleProperties;
     private final PasswordResetService passwordResetService;
+    private final SessionProperties sessionProperties;
 
     @Operation(summary = "Ro'yxatdan o'tish")
     @PostMapping("/register")
@@ -51,7 +55,7 @@ public class AuthController {
     @Operation(summary = "Kirish sozlamalari (Google client id)")
     @GetMapping("/config")
     public AuthConfigDto config() {
-        return new AuthConfigDto(googleProperties.clientId());
+        return new AuthConfigDto(googleProperties.clientId(), sessionProperties.idleTimeout().toSeconds());
     }
 
     @Operation(summary = "Google orqali kirish")
@@ -85,5 +89,12 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@Valid @RequestBody RefreshRequest request) {
         authService.logout(request.refreshToken());
+    }
+
+    @Operation(summary = "Foydalanuvchi faolligini qayd etish", description = "Sessiyaning harakatsizlik taymerini yangilaydi")
+    @PostMapping("/activity")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void activity(@AuthenticationPrincipal AuthUser user) {
+        authService.recordActivity(user);
     }
 }

@@ -1,6 +1,7 @@
 import { api, auth } from "../api.js";
 import { h, busy, toast, fill, passwordField } from "../ui.js";
 import { go } from "../app.js";
+import { takeReturnPath, takeLogoutReason } from "../session.js";
 
 const GSI_SRC = "https://accounts.google.com/gsi/client";
 let gsiPromise = null;
@@ -59,7 +60,7 @@ async function mountGoogle(slot, target, mode, error) {
       try {
         await api.google(response.credential);
         toast("Xush kelibsiz!", "ok");
-        go("/");
+        go(mode === "register" ? "/" : takeReturnPath());
       } catch (err) {
         error.textContent = err.message;
       } finally {
@@ -96,9 +97,11 @@ function field(label, attrs) {
 }
 
 export async function loginView(ctx) {
+  const reason = takeLogoutReason();
   const error = h("p", { class: "error-text", role: "alert" });
   const submit = h("button", { class: "btn", type: "submit" }, "Kirish");
   const form = h("form", { class: "form", novalidate: true },
+    reason ? h("div", { class: "notice", role: "status" }, h("span", { "aria-hidden": "true" }, "⏱"), h("span", null, reason)) : null,
     field("Email", { name: "email", type: "email", autocomplete: "email", required: true }),
     passwordField("Parol", "password", "current-password"),
     h("div", { class: "forgot-row" }, h("a", { href: "#/forgot-password", class: "small" }, "Parolni unutdingizmi?")),
@@ -111,7 +114,7 @@ export async function loginView(ctx) {
     try {
       await api.login(String(data.get("email")).trim(), String(data.get("password")));
       toast("Xush kelibsiz!", "ok");
-      go("/");
+      go(takeReturnPath());
     } catch (err) {
       error.textContent = err.status === 401 ? "Email yoki parol noto'g'ri" : err.message;
       busy(submit, false);

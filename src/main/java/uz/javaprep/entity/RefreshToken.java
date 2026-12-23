@@ -31,4 +31,10 @@ public class RefreshToken extends BaseEntity {
 
     @Column(nullable = false)
     private boolean revoked;
+
+    @Column(name = "session_id", nullable = false, length = 36)
+    private String sessionId;
+
+    @Column(name = "last_activity_at", nullable = false)
+    private Instant lastActivityAt;
 }
