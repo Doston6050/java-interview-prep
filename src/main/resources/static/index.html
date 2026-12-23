@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Java intervyuga tayyorgarlik: darslar, savollar, AI baholash va takrorlash">
+  <meta name="theme-color" content="#4f46e5">
+  <title>Java Interview Prep</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Asosiy qismga o'tish</a>
+  <header class="topbar" id="topbar" hidden>
+    <a class="brand" href="#/">
+      <img src="icons/icon.svg" alt="" width="28" height="28">
+      <span>Java Prep</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Asosiy menyu">
+      <a href="#/" data-nav="home">Bosh sahifa</a>
+      <a href="#/review" data-nav="review">Takrorlash <span class="badge" id="due-badge" hidden></span></a>
+      <a href="#/mock" data-nav="mock">Mock intervyu</a>
+      <a href="#/stats" data-nav="stats">Statistika</a>
+      <a href="#/admin" data-nav="admin" id="admin-link" hidden>Admin</a>
+    </nav>
+    <div class="topbar-actions">
+      <span class="quota" id="quota" title="Bugungi AI limiti"></span>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Mavzuni almashtirish">◐</button>
+      <button class="btn btn-ghost btn-sm" id="logout" type="button">Chiqish</button>
+    </div>
+  </header>
+  <main id="main" class="container" tabindex="-1"></main>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <noscript>Ilova ishlashi uchun JavaScript yoqilgan bo'lishi kerak.</noscript>
+</body>
+</html>
