@@ -102,6 +102,29 @@ function geometry(item) {
   };
 }
 
+function containerIds(items) {
+  const result = new Set();
+  for (const outer of items) {
+    if (outer.kind !== "box") {
+      continue;
+    }
+    const o = geometry(outer);
+    for (const inner of items) {
+      if (inner === outer) {
+        continue;
+      }
+      const i = geometry(inner);
+      const cx = i.x + i.w / 2;
+      const cy = i.y + i.h / 2;
+      if (cx > o.x && cx < o.x + o.w && cy > o.y && cy < o.y + o.h && i.w * i.h < o.w * o.h) {
+        result.add(outer.id);
+        break;
+      }
+    }
+  }
+  return result;
+}
+
 function fontSize(label, w, hgt) {
   const len = Math.max(1, (label || "").length);
   return Math.max(1.8, Math.min(3.4, (w * 1.8) / len, hgt * 0.45));
@@ -136,7 +159,7 @@ export function animation(block) {
   defs.appendChild(marker);
   const arrowLayer = svg("g");
   const shapeLayer = svg("g");
-  root.append(defs, arrowLayer, shapeLayer);
+  root.append(defs, shapeLayer, arrowLayer);
 
   const shapes = new Map();
   const caption = h("div", { class: "anim-caption", "aria-live": "polite" });
@@ -156,7 +179,7 @@ export function animation(block) {
     }));
   });
 
-  function upsertShape(item) {
+  function upsertShape(item, container) {
     const g = geometry(item);
     const color = COLORS[item.color] || COLORS.primary;
     let entry = shapes.get(item.id);
@@ -194,8 +217,9 @@ export function animation(block) {
       entry.body.style.stroke = color;
     }
     entry.text.setAttribute("x", String(g.w / 2));
-    entry.text.setAttribute("y", String(g.h / 2));
-    entry.text.style.fontSize = fontSize(item.label, g.w, g.h) + "px";
+    const size = container ? fontSize(item.label, g.w, 8) : fontSize(item.label, g.w, g.h);
+    entry.text.setAttribute("y", String(container ? size * 0.5 + 1.6 : g.h / 2));
+    entry.text.style.fontSize = size + "px";
     entry.text.style.fill = item.kind === "label" ? color : "var(--text)";
     entry.text.style.fontWeight = item.kind === "label" ? "700" : "600";
     entry.text.textContent = item.label || "";
@@ -259,7 +283,14 @@ export function animation(block) {
         setTimeout(() => entry.group.remove(), 450);
       }
     }
-    byId.forEach(upsertShape);
+    const containers = containerIds([...byId.values()]);
+    byId.forEach(item => upsertShape(item, containers.has(item.id)));
+    byId.forEach((_, id) => {
+      const entry = shapes.get(id);
+      if (entry) {
+        shapeLayer.appendChild(entry.group);
+      }
+    });
     drawArrows(items, byId);
     caption.textContent = (current + 1) + "/" + steps.length + " — " + step.caption;
     Array.from(dots.children).forEach((dot, i) => {

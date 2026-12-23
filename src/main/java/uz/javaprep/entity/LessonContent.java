@@ -21,6 +21,7 @@ public class LessonContent extends BaseEntity {
 
     public static final String STATUS_GENERATED = "GENERATED";
     public static final String STATUS_EDITED = "EDITED";
+    public static final String STATUS_IMPORTED = "IMPORTED";
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "lesson_id", nullable = false, unique = true)
@@ -41,4 +42,10 @@ public class LessonContent extends BaseEntity {
 
     @Column(nullable = false)
     private Integer version = 1;
+
+    @Column(name = "edited_by_admin", nullable = false)
+    private boolean editedByAdmin;
+
+    @Column(name = "source_hash", length = 64)
+    private String sourceHash;
 }

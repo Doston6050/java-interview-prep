@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import uz.javaprep.dto.GenerationJobDto;
 import uz.javaprep.dto.LessonContentDto;
 import uz.javaprep.dto.UpdateContentRequest;
+import uz.javaprep.importer.LessonContentImporter;
 import uz.javaprep.service.ContentGenerationJob;
 import uz.javaprep.service.LessonContentService;
 
@@ -25,11 +26,18 @@ public class AdminContentController {
 
     private final LessonContentService contentService;
     private final ContentGenerationJob job;
+    private final LessonContentImporter importer;
 
     @Operation(summary = "Lesson tushuntirishini AI orqali (qayta) yaratish")
     @PostMapping("/lessons/{id}/content/generate")
     public LessonContentDto generate(@PathVariable Long id) {
         return contentService.generate(id);
+    }
+
+    @Operation(summary = "Lesson tushuntirishini lessons/ papkasidagi fayldan qayta yuklash (admin tahriri ustidan yoziladi)")
+    @PostMapping("/lessons/{id}/content/import")
+    public LessonContentDto importFromFile(@PathVariable Long id) {
+        return importer.importOne(id);
     }
 
     @Operation(summary = "Lesson tushuntirishini tahrirlash")

@@ -12,11 +12,13 @@ public class StartupImportRunner implements ApplicationRunner {
 
     private final ImportProperties properties;
     private final QuestionImporter importer;
+    private final LessonContentImporter lessonImporter;
 
     @Override
     public void run(ApplicationArguments args) {
         if (properties.onStartup()) {
             importer.importAll();
+            lessonImporter.importAll();
         }
     }
 }

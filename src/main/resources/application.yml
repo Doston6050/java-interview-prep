@@ -55,6 +55,7 @@ app:
   import:
     dir: ${QUESTIONS_DIR:questions}
     on-startup: ${IMPORT_ON_STARTUP:true}
+    lessons-dir: ${LESSONS_DIR:lessons}
   jwt:
     secret: ${JWT_SECRET:}
     access-ttl: ${JWT_ACCESS_TTL:PT5M}

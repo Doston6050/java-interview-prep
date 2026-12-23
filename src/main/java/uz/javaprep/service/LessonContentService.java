@@ -52,7 +52,7 @@ public class LessonContentService {
         String moduleTitle = lesson.getModule().getTitle();
         List<String> questions = questionRepository.findAllByLessonIdOrderByOrderNoAsc(lessonId).stream().map(Question::getText).toList();
         TopicExplainer.Generated generated = explainer.explain(moduleTitle, lesson.getTitle(), questions);
-        return save(lessonId, generated.blocks(), LessonContent.STATUS_GENERATED, generated.provider());
+        return save(lessonId, generated.blocks(), LessonContent.STATUS_GENERATED, generated.provider(), true, null);
     }
 
     @Transactional
@@ -63,11 +63,22 @@ public class LessonContentService {
         } catch (IllegalArgumentException ex) {
             throw ApiException.badRequest(ex.getMessage());
         }
-        return save(lessonId, normalized, LessonContent.STATUS_EDITED, null);
+        return save(lessonId, normalized, LessonContent.STATUS_EDITED, null, true, null);
     }
 
     @Transactional
     public LessonContentDto save(Long lessonId, List<ContentBlock> blocks, String status, String provider) {
+        return save(lessonId, blocks, status, provider, false, null);
+    }
+
+    @Transactional
+    public LessonContentDto importBlocks(Long lessonId, List<ContentBlock> blocks, String sourceHash) {
+        return save(lessonId, blocks, LessonContent.STATUS_IMPORTED, null, false, sourceHash);
+    }
+
+    @Transactional
+    public LessonContentDto save(Long lessonId, List<ContentBlock> blocks, String status, String provider, boolean editedByAdmin,
+                                 String sourceHash) {
         Lesson lesson = lessonRepository.findById(lessonId).orElseThrow(() -> ApiException.notFound("Lesson topilmadi"));
         LessonContent content = contentRepository.findByLessonId(lessonId).orElse(null);
         if (content == null) {
@@ -80,6 +91,8 @@ public class LessonContentService {
         content.setBlocks(write(blocks));
         content.setStatus(status);
         content.setProvider(provider);
+        content.setEditedByAdmin(editedByAdmin);
+        content.setSourceHash(sourceHash);
         content.setContentHash(hash(speechText(blocks)));
         return toDto(contentRepository.saveAndFlush(content));
     }
@@ -132,7 +145,7 @@ public class LessonContentService {
 
     private LessonContentDto toDto(LessonContent c) {
         return new LessonContentDto(c.getLesson().getId(), blocks(c), c.getStatus(), c.getProvider(), c.getVersion(),
-                c.getContentHash(), c.getUpdatedAt());
+                c.getContentHash(), c.getUpdatedAt(), c.isEditedByAdmin());
     }
 
     private String write(List<ContentBlock> blocks) {

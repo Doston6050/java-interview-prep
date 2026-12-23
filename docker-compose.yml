@@ -24,6 +24,7 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-javaprep}
       STORAGE_DIR: /app/storage
       QUESTIONS_DIR: /app/questions
+      LESSONS_DIR: /app/lessons
     ports:
       - "8080:8080"
     volumes:

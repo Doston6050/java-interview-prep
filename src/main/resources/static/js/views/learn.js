@@ -97,7 +97,7 @@ export async function lessonView(ctx) {
       return;
     }
     fill(contentBox, h("div", { class: "empty" },
-      h("p", null, err.status === 404 ? "Bu dars uchun tushuntirish hali tayyorlanmagan. Savollarga javob berishingiz mumkin." : err.message),
+      h("p", null, err.status === 404 ? "Tushuntirish tez orada qo'shiladi. Hozircha savollarga javob berishingiz mumkin." : err.message),
       auth.isAdmin ? h("a", { class: "btn btn-sm", href: "#/admin/lessons/" + id }, "Tushuntirish yaratish") : null));
   }
 }

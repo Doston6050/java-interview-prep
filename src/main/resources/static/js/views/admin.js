@@ -106,7 +106,7 @@ export async function adminLessonView(ctx) {
   const load = c => {
     content = c;
     editor.value = c ? JSON.stringify(c.blocks, null, 2) : JSON.stringify([{ type: "TEXT", title: lesson.title, text: "" }], null, 2);
-    meta.textContent = c ? "Holat: " + c.status + " · versiya " + c.version + (c.provider ? " · " + c.provider : "") + " · " + formatDate(c.updatedAt) : "Tushuntirish hali yo'q";
+    meta.textContent = c ? "Holat: " + c.status + " · versiya " + c.version + (c.provider ? " · " + c.provider : "") + (c.editedByAdmin ? " · admin tahrirlagan (fayldan yangilanmaydi)" : "") + " · " + formatDate(c.updatedAt) : "Tushuntirish hali yo'q";
     renderPreview();
   };
 
@@ -134,6 +134,7 @@ export async function adminLessonView(ctx) {
   const previewBtn = h("button", { class: "btn btn-ghost", type: "button", onclick: renderPreview }, "Ko'rib chiqish");
   const saveBtn = h("button", { class: "btn", type: "button" }, "Saqlash");
   const genBtn = h("button", { class: "btn btn-ghost", type: "button" }, content ? "AI bilan qayta yaratish" : "AI bilan yaratish");
+  const importBtn = h("button", { class: "btn btn-ghost", type: "button" }, "Fayldan qayta yuklash");
   const voice = h("select", { style: { width: "auto" }, "aria-label": "Ovoz" });
   const audioBtn = h("button", { class: "btn btn-ghost", type: "button" }, "Audio yaratish");
 
@@ -168,6 +169,21 @@ export async function adminLessonView(ctx) {
     }
   });
 
+  importBtn.addEventListener("click", async () => {
+    if (content && content.editedByAdmin && !confirm("Admin tahriri lessons/ papkasidagi fayl matni bilan almashtiriladi. Davom etasizmi?")) {
+      return;
+    }
+    busy(importBtn, true, "Yuklanmoqda...");
+    try {
+      load(await api.post("/api/admin/lessons/" + id + "/content/import"));
+      toast("Fayldan yuklandi", "ok");
+    } catch (err) {
+      toast(err.message, "error");
+    } finally {
+      busy(importBtn, false);
+    }
+  });
+
   audioBtn.addEventListener("click", async () => {
     busy(audioBtn, true, "Audio yaratilmoqda...");
     try {
@@ -197,6 +213,6 @@ export async function adminLessonView(ctx) {
     h("section", { class: "card" },
       h("p", { class: "muted small" }, "Bloklar: TEXT (title, text), CODE (title, language, code, caption), ANIMATION (title, caption, steps[caption, items]). Animatsiya maydoni 100×60; items: box, circle, label (x, y, w, h), arrow (from, to); ranglar: primary, accent, muted, success, danger, warning."),
       editor, error,
-      h("div", { class: "row" }, saveBtn, previewBtn, genBtn, h("span", { class: "spacer" }), voice, audioBtn)),
+      h("div", { class: "row" }, saveBtn, previewBtn, importBtn, genBtn, h("span", { class: "spacer" }), voice, audioBtn)),
     h("section", { class: "card" }, h("h2", null, "Ko'rinishi"), preview));
 }

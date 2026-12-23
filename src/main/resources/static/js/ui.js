@@ -68,6 +68,8 @@ export function inline(text) {
   }).join("");
 }
 
+const LIST_ITEM = /^\s*([-*•]|\d+[.)])\s+/;
+
 export function rich(text) {
   const out = [];
   const paragraphs = String(text == null ? "" : text).replace(/\r/g, "").split(/\n{2,}/);
@@ -76,13 +78,29 @@ export function rich(text) {
     if (!lines.length) {
       continue;
     }
-    if (lines.every(l => /^\s*([-*•]|\d+[.)])\s+/.test(l))) {
-      const ordered = /^\s*\d/.test(lines[0]);
-      const tag = ordered ? "ol" : "ul";
-      out.push("<" + tag + ">" + lines.map(l => "<li>" + inline(l.replace(/^\s*([-*•]|\d+[.)])\s+/, "")) + "</li>").join("") + "</" + tag + ">");
-    } else {
-      out.push("<p>" + lines.map(inline).join("<br>") + "</p>");
+    let run = [];
+    let listRun = false;
+    const flush = () => {
+      if (!run.length) {
+        return;
+      }
+      if (listRun) {
+        const tag = /^\s*\d/.test(run[0]) ? "ol" : "ul";
+        out.push("<" + tag + ">" + run.map(l => "<li>" + inline(l.replace(LIST_ITEM, "")) + "</li>").join("") + "</" + tag + ">");
+      } else {
+        out.push("<p>" + run.map(inline).join("<br>") + "</p>");
+      }
+      run = [];
+    };
+    for (const line of lines) {
+      const isItem = LIST_ITEM.test(line);
+      if (run.length && isItem !== listRun) {
+        flush();
+      }
+      listRun = isItem;
+      run.push(line);
     }
+    flush();
   }
   return out.join("");
 }

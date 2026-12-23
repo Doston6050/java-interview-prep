@@ -11,6 +11,7 @@ WORKDIR /app
 RUN useradd --system --uid 1001 app && mkdir -p /app/storage && chown app /app/storage
 COPY --from=build /workspace/app.jar app.jar
 COPY questions questions
+COPY lessons lessons
 USER app
 EXPOSE 8080
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
