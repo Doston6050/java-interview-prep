@@ -75,6 +75,24 @@ class LessonMarkdownParserTest {
     }
 
     @Test
+    void parsesCalloutBlocks() {
+        String source = "---\nmodule: 1\nlesson: 1\n---\n## Class\nMatn.\n\n:::analogy\nUy chizmasi.\n:::\n\n"
+                + ":::mistake\n- `==` bilan solishtirish\n:::\n\n:::interview Class nima?\nClass shablon.\n:::\n";
+        List<ContentBlock> blocks = ContentBlockValidator.normalize(LessonMarkdownParser.parse(source, "t.md").blocks());
+
+        assertThat(blocks).extracting(ContentBlock::type)
+                .containsExactly(BlockType.TEXT, BlockType.ANALOGY, BlockType.MISTAKE, BlockType.INTERVIEW);
+        assertThat(blocks.get(1).title()).isNull();
+        assertThat(blocks.get(1).text()).isEqualTo("Uy chizmasi.");
+        assertThat(blocks.get(2).text()).isEqualTo("- `==` bilan solishtirish");
+        assertThat(blocks.get(3).title()).isEqualTo("Class nima?");
+        assertThat(blocks.get(3).text()).isEqualTo("Class shablon.");
+        assertThat(blocks).allMatch(b -> b.type().isTextual());
+        assertThatThrownBy(() -> LessonMarkdownParser.parse("---\nmodule: 1\nlesson: 1\n---\n:::mistake\nyopilmagan\n", "t.md"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void headingDirectlyBeforeCodeBecomesCodeTitle() {
         ParsedLessonContent parsed = LessonMarkdownParser.parse("---\nmodule: 1\nlesson: 1\n---\n## Kod\n```java\nint a = 1;\n```\nMatn\n", "t.md");
 

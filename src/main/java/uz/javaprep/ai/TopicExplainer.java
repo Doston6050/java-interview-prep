@@ -30,6 +30,10 @@ public class TopicExplainer {
             - ANIMATION: jarayon yoki tuzilmani ko'z bilan ko'rish tushunishni sezilarli osonlashtiradigan joylar \
             (masalan JVM xotirasi, stack/heap, obyekt havolalari, collection ichki tuzilishi, thread'lar, request oqimi). \
             Har lessonga ko'pi bilan 2 ta animatsiya, kerak bo'lmasa umuman qo'yma.
+            - ANALOGY: tushunchani kundalik hayotdan oddiy o'xshatish bilan tushuntirish (title, text).
+            - MISTAKE: ko'p uchraydigan xato yoki tuzoq (title, text).
+            - INTERVIEW: intervyuda shu savolga beriladigan 2-3 gaplik namunaviy javob (title, text).
+            Har bir asosiy tushuncha uchun: qaysi muammoni hal qiladi, o'xshatish, kod, ko'p uchraydigan xato va intervyu javobi.
 
             Lesson savollarida so'ralgan barcha asosiy tushunchalarni qamra. Oxirida qisqa xulosa TEXT bloki bo'lsin.
 

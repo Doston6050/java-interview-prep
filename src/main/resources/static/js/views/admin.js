@@ -229,7 +229,7 @@ export async function adminLessonView(ctx) {
     h("p", null, lesson.moduleTitle + " › " + lesson.orderNo + ". " + lesson.title),
     meta,
     h("section", { class: "card" },
-      h("p", { class: "muted small" }, "Bloklar: TEXT (title, text), CODE (title, language, code, caption), ANIMATION (title, caption, steps[caption, items]). Animatsiya maydoni 100×60; items: box, circle, label (x, y, w, h), arrow (from, to); ranglar: primary, accent, muted, success, danger, warning."),
+      h("p", { class: "muted small" }, "Bloklar: TEXT (title, text), ANALOGY / MISTAKE / INTERVIEW (title, text), CODE (title, language, code, caption), ANIMATION (title, caption, steps[caption, items]). Animatsiya maydoni 100×60; items: box, circle, label (x, y, w, h), arrow (from, to); ranglar: primary, accent, muted, success, danger, warning."),
       editor, error,
       h("div", { class: "row" }, saveBtn, previewBtn, importBtn, genBtn, h("span", { class: "spacer" }), voice, audioBtn)),
     h("section", { class: "card" }, h("h2", null, "Ko'rinishi"), preview));

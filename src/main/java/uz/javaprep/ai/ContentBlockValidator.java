@@ -12,8 +12,8 @@ import java.util.Set;
 
 public final class ContentBlockValidator {
 
-    public static final int MAX_BLOCKS = 40;
-    public static final int MAX_ANIMATIONS = 4;
+    public static final int MAX_BLOCKS = 80;
+    public static final int MAX_ANIMATIONS = 6;
     public static final Set<String> KINDS = Set.of("box", "circle", "arrow", "label");
     public static final Set<String> COLORS = Set.of("primary", "accent", "muted", "success", "danger", "warning");
 
@@ -33,10 +33,10 @@ public final class ContentBlockValidator {
             ContentBlock b = blocks.get(i);
             String where = "blocks[" + i + "]";
             if (b == null || b.type() == null) {
-                throw new IllegalArgumentException(where + ".type majburiy (TEXT, CODE, ANIMATION)");
+                throw new IllegalArgumentException(where + ".type majburiy (TEXT, CODE, ANIMATION, ANALOGY, MISTAKE, INTERVIEW)");
             }
             switch (b.type()) {
-                case TEXT -> result.add(new ContentBlock(b.type(), trim(b.title(), 200), require(b.text(), where + ".text", 6000),
+                case TEXT, ANALOGY, MISTAKE, INTERVIEW -> result.add(new ContentBlock(b.type(), trim(b.title(), 200), require(b.text(), where + ".text", 6000),
                         null, null, null, null));
                 case CODE -> result.add(new ContentBlock(b.type(), trim(b.title(), 200), null,
                         b.language() == null || b.language().isBlank() ? "java" : trim(b.language(), 20).toLowerCase(Locale.ROOT),

@@ -1,6 +1,6 @@
 import { api, auth } from "../api.js";
 import { h, skeleton, progressBar, scorePill, stagger, countUp, busy, toast, inline, reducedMotion, fill } from "../ui.js";
-import { renderBlocks } from "../blocks.js";
+import { renderBlocks, TEXT_TYPES } from "../blocks.js";
 import { refreshBadges } from "../app.js";
 import { micButton, speakButton } from "../voice.js";
 
@@ -91,7 +91,7 @@ export async function lessonView(ctx) {
   try {
     const content = await api.get("/api/lessons/" + id + "/content");
     if (ctx.alive()) {
-      const lessonText = () => content.blocks.filter(b => b.type === "TEXT").map(b => (b.title ? b.title + ".\n" : "") + b.text).join("\n\n");
+      const lessonText = () => content.blocks.filter(b => TEXT_TYPES.has(b.type)).map(b => (b.title ? b.title + ".\n" : "") + b.text).join("\n\n");
       fill(contentBox, h("div", { class: "row lesson-voice" }, speakButton(lessonText, { label: "🔊 Darsni o'qib berish", browserOnly: true })), renderBlocks(content.blocks));
     }
   } catch (err) {

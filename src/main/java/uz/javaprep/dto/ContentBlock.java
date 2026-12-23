@@ -11,6 +11,13 @@ public record ContentBlock(BlockType type, String title, String text, String lan
     public enum BlockType {
         TEXT,
         CODE,
-        ANIMATION
+        ANIMATION,
+        ANALOGY,
+        MISTAKE,
+        INTERVIEW;
+
+        public boolean isTextual() {
+            return this == TEXT || this == ANALOGY || this == MISTAKE || this == INTERVIEW;
+        }
     }
 }

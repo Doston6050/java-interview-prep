@@ -113,7 +113,7 @@ public class LessonContentService {
     public static String speechText(List<ContentBlock> blocks) {
         StringBuilder sb = new StringBuilder();
         for (ContentBlock b : blocks) {
-            if (b.type() != ContentBlock.BlockType.TEXT) {
+            if (!b.type().isTextual()) {
                 continue;
             }
             if (b.title() != null) {

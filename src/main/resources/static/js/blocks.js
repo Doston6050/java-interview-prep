@@ -14,6 +14,14 @@ const COLORS = {
   warning: "var(--warning)"
 };
 
+const CALLOUTS = {
+  ANALOGY: { icon: "💡", label: "Oddiy o'xshatish" },
+  MISTAKE: { icon: "⚠️", label: "Ko'p uchraydigan xato" },
+  INTERVIEW: { icon: "🎯", label: "Intervyuda shunday javob bering" }
+};
+
+export const TEXT_TYPES = new Set(["TEXT", "ANALOGY", "MISTAKE", "INTERVIEW"]);
+
 let uid = 0;
 
 export function highlight(code, language) {
@@ -72,6 +80,12 @@ export function renderBlocks(blocks) {
     let el;
     if (block.type === "TEXT") {
       el = h("section", { class: "block block-text" }, block.title ? h("h3", null, block.title) : null, richEl(block.text));
+    } else if (CALLOUTS[block.type]) {
+      const c = CALLOUTS[block.type];
+      el = h("aside", { class: "block callout callout-" + block.type.toLowerCase() },
+        h("div", { class: "callout-head" }, h("span", { class: "callout-icon", "aria-hidden": "true" }, c.icon),
+          h("span", null, block.title ? c.label + ": " + block.title : c.label)),
+        richEl(block.text, "callout-body"));
     } else if (block.type === "CODE") {
       el = h("section", { class: "block" }, codeBlock(block.code, block.language, block.title, block.caption));
     } else if (block.type === "ANIMATION") {

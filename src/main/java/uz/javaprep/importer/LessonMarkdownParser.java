@@ -78,6 +78,23 @@ public final class LessonMarkdownParser {
                 blocks.add(new ContentBlock(BlockType.CODE, codeTitle != null ? codeTitle : pendingTitle, null, language,
                         stripTrailing(code.toString()), caption, null));
                 pendingTitle = null;
+            } else if (calloutType(stripped) != null) {
+                pendingTitle = flushText(blocks, pendingTitle, paragraph);
+                BlockType type = calloutType(stripped);
+                String marker = ":::" + type.name().toLowerCase();
+                String calloutTitle = stripped.substring(marker.length()).strip();
+                i++;
+                StringBuilder body = new StringBuilder();
+                while (i < lines.size() && !lines.get(i).strip().equals(":::")) {
+                    body.append(lines.get(i)).append('\n');
+                    i++;
+                }
+                if (i >= lines.size()) {
+                    throw new IllegalArgumentException(name + ": " + marker + " bloki yopilmagan");
+                }
+                i++;
+                blocks.add(new ContentBlock(type, calloutTitle.isEmpty() ? null : calloutTitle, body.toString().strip(),
+                        null, null, null, null));
             } else if (stripped.startsWith(":::animation")) {
                 pendingTitle = flushText(blocks, pendingTitle, paragraph);
                 String animTitle = stripped.substring(":::animation".length()).strip();
@@ -123,6 +140,16 @@ public final class LessonMarkdownParser {
         }
         flushText(blocks, pendingTitle, paragraph);
         return new ParsedLessonContent(module, lesson, meta.get("title"), blocks);
+    }
+
+    private static BlockType calloutType(String line) {
+        for (BlockType type : List.of(BlockType.ANALOGY, BlockType.MISTAKE, BlockType.INTERVIEW)) {
+            String marker = ":::" + type.name().toLowerCase();
+            if (line.equals(marker) || line.startsWith(marker + " ")) {
+                return type;
+            }
+        }
+        return null;
     }
 
     private static String flushText(List<ContentBlock> blocks, String title, StringBuilder paragraph) {

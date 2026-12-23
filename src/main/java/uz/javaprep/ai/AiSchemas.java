@@ -34,7 +34,7 @@ public final class AiSchemas {
             "items", array(ITEM)));
 
     private static final Map<String, Object> BLOCK = object(props(
-            "type", Map.of("type", "string", "enum", List.of("TEXT", "CODE", "ANIMATION")),
+            "type", Map.of("type", "string", "enum", List.of("TEXT", "CODE", "ANIMATION", "ANALOGY", "MISTAKE", "INTERVIEW")),
             "title", nullable("string"),
             "text", nullable("string"),
             "language", nullable("string"),
