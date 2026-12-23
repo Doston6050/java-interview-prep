@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import uz.javaprep.dto.SpeechStatusDto;
 import uz.javaprep.exception.ApiException;
-import uz.javaprep.tts.SpeechTextPreparer;
+import uz.javaprep.tts.Pronouncer;
 import uz.javaprep.tts.TtsException;
 import uz.javaprep.tts.TtsProperties;
 import uz.javaprep.tts.TtsProvider;
@@ -33,7 +33,7 @@ public class SpeechService {
             throw ApiException.unavailable("Ovoz xizmati sozlanmagan");
         }
         String voice = voice(requestedVoice);
-        String cleaned = SpeechTextPreparer.clean(text);
+        String cleaned = Pronouncer.uzbekText(text);
         if (cleaned.isBlank()) {
             throw ApiException.badRequest("O'qish uchun matn yo'q");
         }

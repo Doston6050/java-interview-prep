@@ -11,7 +11,7 @@ import uz.javaprep.entity.LessonContent;
 import uz.javaprep.exception.ApiException;
 import uz.javaprep.repository.LessonAudioRepository;
 import uz.javaprep.repository.LessonRepository;
-import uz.javaprep.tts.SpeechTextPreparer;
+import uz.javaprep.tts.Pronouncer;
 import uz.javaprep.tts.TtsException;
 import uz.javaprep.tts.TtsProperties;
 import uz.javaprep.tts.TtsProvider;
@@ -42,7 +42,7 @@ public class LessonAudioService {
     public AudioStatusDto status(Long lessonId, String requestedVoice) {
         String voice = voice(requestedVoice);
         LessonContent content = contentService.find(lessonId).orElse(null);
-        boolean ready = content != null && current(lessonId, voice, content.getContentHash()).isPresent();
+        boolean ready = content != null && current(lessonId, voice, audioHash(content)).isPresent();
         return new AudioStatusDto(lessonId, voice, ready, content != null && ttsProvider.isConfigured(), properties.voices());
     }
 
@@ -50,14 +50,14 @@ public class LessonAudioService {
         String voice = voice(requestedVoice);
         LessonContent content = contentService.find(lessonId)
                 .orElseThrow(() -> ApiException.notFound("Bu lesson uchun tushuntirish hali tayyorlanmagan"));
-        Optional<Path> cached = current(lessonId, voice, content.getContentHash());
+        Optional<Path> cached = current(lessonId, voice, audioHash(content));
         if (cached.isPresent()) {
             return cached.get();
         }
         Object lock = locks.computeIfAbsent(lessonId + ":" + voice, k -> new Object());
         synchronized (lock) {
             LessonContent fresh = contentService.find(lessonId).orElseThrow();
-            Optional<Path> again = current(lessonId, voice, fresh.getContentHash());
+            Optional<Path> again = current(lessonId, voice, audioHash(fresh));
             if (again.isPresent()) {
                 return again.get();
             }
@@ -70,7 +70,7 @@ public class LessonAudioService {
             throw ApiException.unavailable("Ovoz xizmati sozlanmagan");
         }
         List<ContentBlock> blocks = contentService.blocks(content);
-        String text = SpeechTextPreparer.clean(LessonContentService.speechText(blocks));
+        String text = Pronouncer.uzbekText(LessonContentService.speechText(blocks));
         byte[] mp3;
         try {
             mp3 = ttsProvider.synthesize(text, voice);
@@ -78,7 +78,7 @@ public class LessonAudioService {
             log.warn("TTS failed for lesson {}: {}", lessonId, ex.getMessage());
             throw ApiException.unavailable("Ovoz yaratib bo'lmadi, keyinroq urinib ko'ring");
         }
-        String fileName = "lesson-" + lessonId + "-" + voice + "-" + content.getContentHash().substring(0, 12) + ".mp3";
+        String fileName = "lesson-" + lessonId + "-" + voice + "-" + audioHash(content).substring(0, 12) + ".mp3";
         Path dir = audioDir();
         Path target = dir.resolve(fileName);
         try {
@@ -99,7 +99,7 @@ public class LessonAudioService {
             } else {
                 previous = audio.getFileName();
             }
-            audio.setContentHash(content.getContentHash());
+            audio.setContentHash(audioHash(content));
             audio.setFileName(fileName);
             audio.setSizeBytes((long) mp3.length);
             audio.setProvider(ttsProvider.name());
@@ -122,6 +122,10 @@ public class LessonAudioService {
                 .filter(a -> a.getContentHash().equals(hash))
                 .map(a -> audioDir().resolve(a.getFileName()))
                 .filter(Files::isRegularFile);
+    }
+
+    static String audioHash(LessonContent content) {
+        return LessonContentService.hash(content.getContentHash() + "|" + Pronouncer.VERSION);
     }
 
     private Path audioDir() {

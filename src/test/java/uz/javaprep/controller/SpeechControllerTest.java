@@ -56,12 +56,23 @@ class SpeechControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("audio/mpeg"))
                 .andExpect(content().bytes(new byte[]{1, 2, 3}));
-        verify(ttsProvider).synthesize(argThat(t -> t.equals("JVM bu virtual mashina.")), eq("yulduz"));
+        verify(ttsProvider).synthesize(argThat(t -> t.equals("jey-vi-em bu virtual mashina.")), eq("yulduz"));
 
         mvc.perform(post("/api/speech").header("Authorization", auth)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"text\":\"salom\",\"voice\":\"robot\"}"))
                 .andExpect(status().isBadRequest());
+
+        mvc.perform(post("/api/speech/segments").header("Authorization", auth)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"text\":\"Har bir object'ning state'i bor\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].lang").value("uz"))
+                .andExpect(jsonPath("$[1].lang").value("en"))
+                .andExpect(jsonPath("$[1].text").value("object"))
+                .andExpect(jsonPath("$[1].uz").value("objekt"))
+                .andExpect(jsonPath("$[2].text").value("ning"))
+                .andExpect(jsonPath("$[2].joined").value(true));
     }
 
     @Test

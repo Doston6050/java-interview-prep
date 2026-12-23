@@ -13,9 +13,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import uz.javaprep.dto.SpeechRequest;
+import uz.javaprep.dto.SpeechSegmentsRequest;
 import uz.javaprep.dto.SpeechStatusDto;
 import uz.javaprep.security.AuthUser;
 import uz.javaprep.service.SpeechService;
+import uz.javaprep.tts.Pronouncer;
+
+import java.util.List;
 
 @Tag(name = "Speech")
 @RestController
@@ -28,6 +32,12 @@ public class SpeechController {
     @GetMapping("/api/speech/status")
     public SpeechStatusDto status() {
         return speechService.status();
+    }
+
+    @Operation(summary = "Matnni o'zbekcha va inglizcha talaffuz bo'laklariga ajratish")
+    @PostMapping("/api/speech/segments")
+    public List<Pronouncer.Segment> segments(@Valid @RequestBody SpeechSegmentsRequest request) {
+        return Pronouncer.segments(request.text());
     }
 
     @Operation(summary = "Matnni mp3 ga aylantirish (brauzerda o'zbekcha ovoz bo'lmaganda)")

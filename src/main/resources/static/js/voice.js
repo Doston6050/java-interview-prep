@@ -137,6 +137,15 @@ function uzVoice() {
   return voicePromise;
 }
 
+async function spokenText(text) {
+  try {
+    const segments = await api.post("/api/speech/segments", { text: text.slice(0, 60000) });
+    return segments.filter(s => s.uz).map((s, i) => (i && !s.joined ? " " : "") + s.uz).join("");
+  } catch {
+    return plainText(text);
+  }
+}
+
 function serverStatus() {
   if (!serverPromise) {
     serverPromise = api.get("/api/speech/status").catch(() => ({ configured: false }));
@@ -201,8 +210,12 @@ export function stopSpeaking() {
 async function speakBrowser(text, onEnd) {
   const voice = await uzVoice();
   speechSynthesis.cancel();
-  const parts = chunks(text, 220);
+  const parts = chunks(await spokenText(text), 220);
   let cancelled = false;
+  if (!parts.length) {
+    onEnd();
+    return () => {};
+  }
   parts.forEach((part, i) => {
     const u = new SpeechSynthesisUtterance(part);
     u.voice = voice;
@@ -287,8 +300,9 @@ export function speakButton(getText, options) {
         halt();
         return;
       }
-      const text = plainText(getText());
-      if (!text) {
+      const raw = getText();
+      const text = raw == null ? "" : String(raw).trim();
+      if (!plainText(text)) {
         return;
       }
       stopSpeaking();
