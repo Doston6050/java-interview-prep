@@ -129,3 +129,42 @@
 
 
 
+
+# Lesson 11
+
+* **Normalizatsiya** nima va nima uchun kerak ?
+* **1NF**, **2NF** va **3NF** nima ?
+* **BCNF** nima ?
+* **Denormalizatsiya** nima va qachon ishlatiladi ?
+* **PRIMARY KEY** va **UNIQUE** ning farqi nima ?
+* **DELETE**, **TRUNCATE** va **DROP** ning farqi nima ?
+* **CHAR**, **VARCHAR** va **TEXT** ning farqi nima ?
+* **INNER**, **LEFT**, **RIGHT**, **FULL**, **CROSS** va **self join** ga misol keltiring ?
+* **Subquery** va **JOIN** ning farqi nima, **correlated subquery** nima ?
+* **CTE (WITH)** nima, **recursive CTE** nima uchun kerak ?
+* **Window function** nima va uning **GROUP BY** dan farqi nima ?
+* **ROW_NUMBER**, **RANK** va **DENSE_RANK** ning farqi nima ?
+* **LAG** va **LEAD** nima uchun ishlatiladi ?
+* Ikkinchi eng katta maoshni qanday topasiz ?
+* Dublikat qatorlarni qanday topasiz va o'chirasiz ?
+* Har bir guruhdan **top-N** qatorni qanday olasiz ?
+
+# Lesson 12
+
+* **MVCC** nima va **PostgreSQL** da qanday ishlaydi ?
+* **VACUUM** nima uchun kerak ?
+* **PostgreSQL** da qanday **lock** lar bor ?
+* **SELECT ... FOR UPDATE** nima ?
+* **Lost update** nima va uning oldi qanday olinadi ?
+* **Optimistic** va **pessimistic locking** ning farqi nima ?
+* Database da **deadlock** qanday yuz beradi va uning oldi qanday olinadi ?
+* **EXPLAIN** va **EXPLAIN ANALYZE** nima, **Seq Scan**, **Index Scan** va **Bitmap Scan** qanday farq qiladi ?
+* **Index** qachon ishlatilmaydi ?
+* **Composite** va **covering index** nima ?
+* **Clustered** va **non-clustered index** ning farqi nima ?
+* **OFFSET** va **keyset pagination** ning farqi nima ?
+* **Partitioning** nima ?
+* **Replication** nima ?
+* **Sharding** nima va u **partitioning** dan nimasi bilan farq qiladi ?
+* **SQL** va **NoSQL** database larning farqi nima ?
+* **CAP teoremasi** nima ?
