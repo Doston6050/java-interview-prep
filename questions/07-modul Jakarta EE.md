@@ -104,3 +104,14 @@
 1. Jakarta Bean Validation nima uchun kerak bo'ladi ?
 2. ValidatorFactory class ning vazifasi nima ?
 3. Qandey qilib Custom Constraint Validator yaratsa bo'ladi ?
+
+# Lesson 10
+
+1. HTTP so'rov va javob qanday tuzilgan, GET va POST ning farqi nima ?
+2. HTTP status kodlarining guruhlari va eng ko'p ishlatiladiganlari qaysi ?
+3. Cookie, session va token asosidagi autentifikatsiyaning farqi nima ?
+4. Connection pool nima va nima uchun kerak ?
+5. JPA entity ning hayot sikli (transient, managed, detached, removed) qanday ?
+6. persist va merge ning farqi nima ?
+7. First-level va second-level cache nima ?
+8. LazyInitializationException qachon chiqadi va open-in-view nima ?
