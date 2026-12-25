@@ -121,3 +121,12 @@
 * **@ExceptionHandler annotation** ni vazifasi nima ?
 * **Filter** nima ?
 * **Interceptor** nima ?
+
+# Lesson 10
+
+* **Spring bean** ning hayot sikli to'liq tartibda qanday ?
+* **@Component**, **@Service**, **@Repository** va **@Controller** ning farqi nima ?
+* **@Bean** va **@Component** ning farqi nima ?
+* **Singleton bean** thread-safe mi ?
+* **JDK dynamic proxy** va **CGLIB proxy** ning farqi nima ?
+* **Spring** da qaysi design pattern lar ishlatiladi ?
