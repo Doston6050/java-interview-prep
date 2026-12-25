@@ -374,3 +374,19 @@
 
 
 
+<details>
+<summary>Lesson 11</summary>
+    <ul>
+        <details>
+            <summary>Lesson 11 (Concurrency Interview)</summary>
+            <ul>
+                <li>CountDownLatch, CyclicBarrier va Semaphore nima va ularning farqi nima ?</li>
+                <li>Producer-consumer muammosini BlockingQueue bilan qanday hal qilasiz ?</li>
+                <li>Virtual thread nima, platform thread dan farqi va qachon ishlatiladi ?</li>
+                <li>CompletableFuture da bir nechta vazifani qanday birlashtirasiz va xatolarni qanday ushlaysiz ?</li>
+                <li>Thread pool o'lchamini qanday tanlaysiz, ThreadPoolExecutor parametrlari va rejection policy nima ?</li>
+                <li>Ikki thread ni navbatma-navbat ishlatish (toq va juft sonlar) masalasini qanday yechasiz ?</li>
+            </ul>
+        </details>
+    </ul>
+</details>
