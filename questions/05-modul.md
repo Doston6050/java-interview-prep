@@ -177,3 +177,15 @@
 * Qanday qilib **Custom Annotation** yaratish mumkin ?
 
 </details>
+<details>
+<summary>Lesson 18 ( Stream API Interview )</summary>
+
+* map va flatMap ning farqi nima ?
+* Stream ni qayta ishlatish mumkinmi, findFirst va findAny farqi nima ?
+* Collectors.toMap da kalit takrorlansa nima bo'ladi ?
+* Satrdagi har bir belgi necha marta uchrashini stream bilan qanday hisoblaysiz ?
+* Ro'yxatdagi takrorlangan elementlarni va ikkinchi eng katta sonni stream bilan qanday topasiz ?
+* Xodimlarni bo'lim bo'yicha guruhlab o'rtacha maosh va eng ko'p maosh oladigan xodimni qanday topasiz ?
+* Satrdagi birinchi takrorlanmaydigan belgini qanday topasiz ?
+
+</details>
