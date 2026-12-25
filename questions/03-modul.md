@@ -512,3 +512,19 @@
         </details>
     </ul>
 </details>
+<details>
+<summary>Lesson 11</summary>
+    <ul>
+        <details>
+        <summary>1. Collections Interview</summary>
+            <ul>
+                <li>Asosiy collection amallarining murakkabligi (Big-O) qanday ?</li>
+                <li>Qaysi vaziyatda qaysi collection ni tanlaysiz ?</li>
+                <li>List.of, Arrays.asList va Collections.unmodifiableList ning farqi nima ?</li>
+                <li>Iteratsiya paytida elementni qanday xavfsiz o'chirish mumkin ?</li>
+                <li>Stack class o'rniga nima ishlatiladi, ArrayDeque nima uchun yaxshi ?</li>
+                <li>HashMap kaliti sifatida mutable object ishlatsa nima bo'ladi ?</li>
+            </ul>
+        </details>
+    </ul>
+</details>
