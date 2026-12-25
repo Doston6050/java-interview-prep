@@ -83,4 +83,17 @@ class PronouncerTest {
 
         assertThat(text).doesNotContain("int a", "#", "*").contains("klass shablon.").contains("birinchi");
     }
+
+    @Test
+    void respellsKeywordsAndPluralsNaturally() {
+        assertThat(Pronouncer.respell("finally")).isEqualTo("faynali");
+        assertThat(Pronouncer.respell("finalize")).isEqualTo("faynalayz");
+        assertThat(Pronouncer.respell("finalize()")).isEqualTo("faynalayz");
+        assertThat(Pronouncer.respell("application")).isEqualTo("eplikeyshn");
+        assertThat(Pronouncer.respell("applications")).isEqualTo("eplikeyshnz");
+        assertThat(Pronouncer.respell("ApplicationContext")).isEqualTo("eplikeyshn kontekst");
+        assertThat(Pronouncer.respell("SpringBootApplication")).isEqualTo("spring but eplikeyshn");
+        assertThat(Pronouncer.respell("listeners")).isEqualTo("lisnerz");
+        assertThat(Pronouncer.uzbekText("final, finally va finalize farqi")).isEqualTo("faynal, faynali va faynalayz farqi");
+    }
 }

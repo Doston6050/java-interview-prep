@@ -97,6 +97,8 @@ public final class Pronouncer {
                 concurrent=konkarent linked=linkd oriented=orientid signature=signecher user=yuzer users=yuzers order=order
                 orders=orders variable=veriabl cannot=kennot math=mes max=meks type=tayp types=tayps value=velyu
                 system=sistem out=aut main=meyn args=args length=lenks size=sayz add=ed remove=rimuv contains=konteynz
+                finalize=faynalayz finalized=faynalayzd finalizer=faynalayzer finalizing=faynalayzing finalization=faynalayzeyshn
+                applications=eplikeyshnz
                 """;
         for (String pair : words.trim().split("\\s+")) {
             int eq = pair.indexOf('=');
@@ -224,7 +226,7 @@ public final class Pronouncer {
                 }
                 sb.append(letters);
             } else {
-                String known = RESPELL.get(part.toLowerCase(Locale.ROOT));
+                String known = known(part.toLowerCase(Locale.ROOT));
                 if (known == null && part.length() == 1 && Character.isLetter(part.charAt(0))) {
                     known = LETTERS.get(Character.toUpperCase(part.charAt(0)));
                 }
@@ -232,6 +234,18 @@ public final class Pronouncer {
             }
         }
         return sb.toString();
+    }
+
+    private static String known(String lower) {
+        String whole = RESPELL.get(lower);
+        if (whole != null || lower.length() < 4 || !lower.endsWith("s")) {
+            return whole;
+        }
+        String base = RESPELL.get(lower.substring(0, lower.length() - 1));
+        if (base == null) {
+            return null;
+        }
+        return base + (base.matches(".*[ptkfsh]$") ? "s" : "z");
     }
 
     static String rules(String w) {
