@@ -102,3 +102,12 @@
 
 
 
+## Lesson 10
+
+* **@SpringBootApplication** ichida nima bor va **SpringApplication.run()** ishga tushganda nima bo'ladi ?
+* **Auto-configuration** ni qanday o'zgartirish yoki o'chirish mumkin ?
+* Konfiguratsiya qiymatlari qaysi tartibda ustuvor bo'ladi (properties, environment, command line) ?
+* **@Value** va **@ConfigurationProperties** ning farqi nima ?
+* **Transaction propagation** da **REQUIRED** va **REQUIRES_NEW** ning farqi nima ?
+* **Spring Boot Actuator** nima va qaysi endpoint lari bor ?
+* **CommandLineRunner** va **ApplicationRunner** nima ?
