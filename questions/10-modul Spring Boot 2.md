@@ -119,3 +119,12 @@
 * `QueryMapping` bilan `SchemaMapping` ni nima farqi bor ?
 
 
+# Lesson 11
+
+* Monolit va mikroservis arxitekturasining farqi nima, qachon qaysi birini tanlaysiz ?
+* Mikroservislar bir-biri bilan qanday aloqa qiladi, sinxron va asinxron aloqa farqi nima ?
+* `Kafka` va `RabbitMQ` ning farqi nima ?
+* `Circuit breaker`, `retry` va `timeout` nima uchun kerak ?
+* `Redis` da qanday ma'lumot turlari bor va qanday cache strategiyalarini bilasiz ?
+* Mikroservislarda tranzaksiya qanday ta'minlanadi, `Saga` va `Outbox` pattern nima ?
+* `Docker` nima, `image` va `container` ning farqi nima ?
