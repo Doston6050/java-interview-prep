@@ -11,6 +11,7 @@ import uz.javaprep.dto.StatsDto;
 import uz.javaprep.repository.AnswerAttemptRepository;
 import uz.javaprep.repository.LessonRepository;
 import uz.javaprep.repository.QuestionRepository;
+import uz.javaprep.repository.QuizResultRepository;
 import uz.javaprep.repository.ReviewItemRepository;
 import uz.javaprep.security.AuthUser;
 
@@ -30,6 +31,7 @@ import java.util.Map;
 public class ProgressService {
 
     private final ReviewItemRepository reviewRepository;
+    private final QuizResultRepository quizRepository;
     private final AnswerAttemptRepository attemptRepository;
     private final QuestionRepository questionRepository;
     private final LessonRepository lessonRepository;
@@ -88,7 +90,9 @@ public class ProgressService {
                 round(attemptRepository.averageScore(user.id())),
                 streak(attemptRepository.activeDays(user.id()), today),
                 reviewRepository.countByUserIdAndDueAtLessThanEqual(user.id(), clock.instant()),
-                activity);
+                activity,
+                quizRepository.countByUserId(user.id()),
+                quizRepository.countPerfect(user.id()));
     }
 
     static int streak(List<Date> days, LocalDate today) {

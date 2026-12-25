@@ -3,6 +3,7 @@ import { h, skeleton, progressBar, scorePill, stagger, countUp, busy, toast, inl
 import { renderBlocks, TEXT_TYPES } from "../blocks.js";
 import { refreshBadges } from "../app.js";
 import { micButton, speakButton } from "../voice.js";
+import { quizPanel } from "../quiz.js";
 
 function statTile(value, label, decimals) {
   const n = h("div", { class: "n" }, "0");
@@ -87,6 +88,7 @@ export async function lessonView(ctx) {
         auth.isAdmin ? h("a", { class: "btn btn-ghost btn-sm", href: "#/admin/lessons/" + lesson.id }, "Tahrirlash") : null)),
     audioPanel(lesson.id),
     h("article", { class: "card" }, contentBox),
+    quizPanel(lesson.id),
     tutorPanel(lesson.id, null),
     h("section", { class: "card" }, h("h2", null, "Savollar (" + lesson.questions.length + ")"), stagger(questions)),
     h("div", { class: "row between" },
