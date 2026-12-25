@@ -89,7 +89,8 @@ class QuizFilesTest {
                 }
             }
         }
-        assertThat(quizzes).isNotEmpty();
+        int lessons = modules.values().stream().mapToInt(m -> m.lessons().size()).sum();
+        assertThat(quizzes).hasSize(lessons);
         assertThat(outputs).isGreaterThan(quizzes.size() / 2);
         assertThat(failures).as("tekshirilgan kod savollari: " + outputs).isEmpty();
     }
