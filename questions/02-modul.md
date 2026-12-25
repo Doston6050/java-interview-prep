@@ -483,3 +483,22 @@
     </ul>
 
 </details>
+
+<details>
+<summary>Lesson 11</summary>
+    <ul>
+        <details>
+        <summary>1. OOP and JVM Interview</summary>
+            <ul>
+                <li>Object yaratilganda kod qanday tartibda bajariladi (static block, instance block, constructor, meros bilan) ?</li>
+                <li>this va super, this() va super() ning farqi nima ?</li>
+                <li>Java da object yaratishning qanday usullari bor ?</li>
+                <li>clone() va Cloneable qanday ishlaydi, shallow va deep clone farqi nima ?</li>
+                <li>Java da memory leak bo'lishi mumkinmi, qanday holatlarda ?</li>
+                <li>OutOfMemoryError ning qanday turlari bor va sabablari nima ?</li>
+                <li>Strong, soft, weak va phantom reference larning farqi nima ?</li>
+                <li>instanceof va switch uchun pattern matching nima ?</li>
+            </ul>
+        </details>
+    </ul>
+</details>
