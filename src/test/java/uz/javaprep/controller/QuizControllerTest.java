@@ -83,7 +83,7 @@ class QuizControllerTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"answers\":[]}"))
                 .andExpect(status().isBadRequest());
 
-        long noQuiz = lessonRepository.findByModuleOrderAndLessonOrder(1, 2).orElseThrow().getId();
+        long noQuiz = 987654321L;
         mvc.perform(get("/api/lessons/" + noQuiz + "/quiz").header("Authorization", auth))
                 .andExpect(status().isNotFound());
         mvc.perform(get("/api/lessons/" + lessonId + "/quiz"))

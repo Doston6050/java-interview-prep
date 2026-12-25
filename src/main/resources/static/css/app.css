@@ -600,3 +600,26 @@ table.table { width: 100%; border-collapse: collapse; font-size: .92rem; }
   .confetti { display: none; }
   .quiz-option, .quiz-step { transition: none; }
 }
+
+.plan-card { margin-bottom: 18px; display: grid; gap: 12px; animation: pop .45s var(--ease) both; }
+.plan-card h2 { margin: 0; }
+.plan-card .notice + .notice { margin-top: 6px; }
+.plan-info { margin: 0; }
+.plan-sub { margin-top: 2px; }
+.plan-tasks .tick {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border);
+  display: grid; place-items: center; transition: background var(--dur), border-color var(--dur);
+}
+.plan-task.done .tick { background: var(--success); border-color: var(--success); animation: pop .35s var(--ease) both; }
+.plan-task.done .tick::after {
+  content: ""; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg);
+}
+.plan-task.done .plan-title { color: var(--text-soft); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--success) 60%, transparent); }
+.plan-done {
+  padding: 10px 12px; border-radius: 10px; font-weight: 600;
+  background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 40%, transparent); animation: pop .5s var(--ease) both;
+}
+.plan-bars { display: grid; gap: 10px; }
+.plan-bars .row.between { margin-bottom: 4px; }
+.plan-form .chips .chip { min-width: 44px; justify-content: center; }

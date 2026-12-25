@@ -14,7 +14,10 @@ public final class TestAuth {
     }
 
     public static String registerUser(MockMvc mvc, ObjectMapper om) throws Exception {
-        String email = "u-" + UUID.randomUUID() + "@test.uz";
+        return registerUser(mvc, om, "u-" + UUID.randomUUID() + "@test.uz");
+    }
+
+    public static String registerUser(MockMvc mvc, ObjectMapper om, String email) throws Exception {
         String body = mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"%s\",\"password\":\"secret123\",\"fullName\":\"Test\"}".formatted(email)))
                 .andReturn().getResponse().getContentAsString();

@@ -4,6 +4,7 @@ import { renderBlocks, TEXT_TYPES } from "../blocks.js";
 import { refreshBadges } from "../app.js";
 import { micButton, speakButton } from "../voice.js";
 import { quizPanel } from "../quiz.js";
+import { planCard } from "./plan.js";
 
 function statTile(value, label, decimals) {
   const n = h("div", { class: "n" }, "0");
@@ -13,7 +14,7 @@ function statTile(value, label, decimals) {
 
 export async function homeView(ctx) {
   ctx.el.appendChild(skeleton(5));
-  const [stats, modules] = await Promise.all([api.get("/api/stats/me"), api.get("/api/progress/modules")]);
+  const [stats, modules, plan] = await Promise.all([api.get("/api/stats/me"), api.get("/api/progress/modules"), api.get("/api/plan")]);
   if (!ctx.alive()) {
     return;
   }
@@ -34,6 +35,7 @@ export async function homeView(ctx) {
       h("div", null, h("h1", null, "Salom, " + (user.fullName || "do'stim") + "!"),
         h("p", { class: "muted" }, stats.streakDays ? stats.streakDays + " kun ketma-ket o'qiyapsiz. Davom eting!" : "Bugun birinchi savoldan boshlang.")),
       actions),
+    planCard(plan),
     h("div", { class: "stats" },
       statTile(stats.streakDays, "kun ketma-ket"),
       statTile(stats.answeredQuestions, "javob berilgan savol"),

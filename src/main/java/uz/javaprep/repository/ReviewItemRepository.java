@@ -24,6 +24,9 @@ public interface ReviewItemRepository extends JpaRepository<ReviewItem, Long> {
 
     List<ReviewItem> findByUserIdAndQuestionIdIn(Long userId, Collection<Long> questionIds);
 
+    @Query("select count(r) from ReviewItem r where r.user.id = :userId and r.question.id in :questionIds and r.updatedAt >= :from")
+    long countTouchedSince(Long userId, Collection<Long> questionIds, Instant from);
+
     long countByUserIdAndBestScoreGreaterThanEqual(Long userId, int score);
 
     @Query("select l.module.id, count(r), coalesce(avg(r.bestScore), 0), sum(case when r.bestScore >= 8 then 1 else 0 end) "

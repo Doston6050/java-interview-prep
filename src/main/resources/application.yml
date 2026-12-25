@@ -66,6 +66,8 @@ app:
     token-ttl: PT30M
     per-email-per-hour: 3
     per-ip-per-hour: 10
+  plan:
+    zone: ${PLAN_ZONE:Asia/Tashkent}
   session:
     idle-timeout: ${SESSION_IDLE_TIMEOUT:PT30M}
   google:
