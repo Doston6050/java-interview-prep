@@ -45,7 +45,7 @@ class QuizFilesTest {
     static final String COMPILE_ERROR = "Kompilyatsiya xatosi";
     private static final Pattern TYPE_DECL = Pattern.compile("(?m)^\\s*(public\\s+|abstract\\s+|final\\s+|sealed\\s+)*(class|record|interface|enum)\\s");
     private static final String IMPORTS = "import java.util.*; import java.util.function.*; import java.util.stream.*; "
-            + "import java.util.concurrent.*; import java.util.concurrent.atomic.*; import java.util.concurrent.locks.*; import java.time.*; import java.math.*; ";
+            + "import java.util.concurrent.*; import java.util.concurrent.atomic.*; import java.util.concurrent.locks.*; import java.text.*; import java.time.*; import java.math.*; ";
 
     private static final JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
     private static final StandardJavaFileManager standard = compiler.getStandardFileManager(null, Locale.ROOT, StandardCharsets.UTF_8);
