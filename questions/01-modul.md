@@ -191,3 +191,19 @@ String s4 = "Scientech";
 * KISS nima ?
 
 </details>
+
+<details>
+<summary>Lesson 12 (Java Basics Interview)</summary>
+
+* main method nima uchun public static void bo'ladi va String[] args nima ?
+* main method ni overload qilish mumkinmi, main siz dastur ishga tushadimi ?
+* ClassLoader nima va class qanday yuklanadi ?
+* final, finally va finalize ning farqi nima ?
+* Integer overflow nima va uning oldi qanday olinadi ?
+* Butun sonlarni bo'lish va % operatori manfiy sonlar bilan qanday ishlaydi ?
+* char bilan arifmetika qanday ishlaydi, 'a' + 1 nima beradi ?
+* Array ni qanday nusxalaymiz, shallow va deep copy farqi nima ?
+* Ikki array ni == bilan solishtirsa nima bo'ladi ?
+* Java 8, 11, 17 va 21 versiyalaridagi asosiy yangiliklar qaysilar ?
+
+</details>
