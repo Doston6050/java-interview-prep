@@ -19,8 +19,8 @@ export async function reviewView(ctx) {
   const list = h("ul", { class: "list" }, due.map(item => h("li", null, h("a", { href: "#/questions/" + item.questionId },
     h("span", { class: "grow" },
       h("span", { html: inline(item.text) }),
-      h("div", { class: "muted small" }, item.moduleTitle + " › " + item.lessonTitle + " · " + item.attempts + " urinish · " + relativeDue(item.dueAt))),
-    scorePill(item.lastScore)))));
+      h("div", { class: "muted small" }, item.moduleTitle + " › " + item.lessonTitle + " · " + (item.attempts ? item.attempts + " urinish · " : "") + relativeDue(item.dueAt))),
+    item.attempts ? scorePill(item.lastScore) : h("span", { class: "pill" }, "flashcard")))));
   fill(ctx.el,
     h("div", { class: "row between" }, h("h1", null, "Takrorlash (" + due.length + ")"),
       h("a", { class: "btn", href: "#/questions/" + due[0].questionId }, "Boshlash")),

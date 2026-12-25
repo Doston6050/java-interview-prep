@@ -5,7 +5,10 @@ import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import uz.javaprep.dto.FlashcardRating;
+import uz.javaprep.dto.FlashcardRatingDto;
 import uz.javaprep.dto.ReviewItemDto;
+import uz.javaprep.exception.ApiException;
 import uz.javaprep.entity.ReviewItem;
 import uz.javaprep.repository.QuestionRepository;
 import uz.javaprep.repository.ReviewItemRepository;
@@ -44,7 +47,13 @@ public class ReviewService {
     }
 
     static void schedule(ReviewItem item, int score, Instant now) {
-        int quality = Math.round(score / 2.0f);
+        advance(item, Math.round(score / 2.0f), now);
+        item.setLastScore(score);
+        item.setBestScore(Math.max(item.getBestScore() == null ? 0 : item.getBestScore(), score));
+        item.setAttempts((item.getAttempts() == null ? 0 : item.getAttempts()) + 1);
+    }
+
+    static void advance(ReviewItem item, int quality, Instant now) {
         int repetitions = item.getRepetitions() == null ? 0 : item.getRepetitions();
         int interval = item.getIntervalDays() == null ? 0 : item.getIntervalDays();
         double ease = item.getEase() == null ? 2.5 : item.getEase();
@@ -66,9 +75,25 @@ public class ReviewService {
         item.setIntervalDays(interval);
         item.setEase(ease);
         item.setDueAt(now.plus(Duration.ofDays(interval)));
-        item.setLastScore(score);
-        item.setBestScore(Math.max(item.getBestScore() == null ? 0 : item.getBestScore(), score));
-        item.setAttempts((item.getAttempts() == null ? 0 : item.getAttempts()) + 1);
+    }
+
+    @Transactional
+    public FlashcardRatingDto rate(AuthUser user, Long questionId, FlashcardRating rating) {
+        if (!questionRepository.existsById(questionId)) {
+            throw ApiException.notFound("Savol topilmadi");
+        }
+        ReviewItem item = repository.findByUserIdAndQuestionId(user.id(), questionId).orElseGet(() -> {
+            ReviewItem r = new ReviewItem();
+            r.setUser(userRepository.getReferenceById(user.id()));
+            r.setQuestion(questionRepository.getReferenceById(questionId));
+            r.setLastScore(0);
+            r.setBestScore(0);
+            r.setAttempts(0);
+            return r;
+        });
+        advance(item, rating.quality(), clock.instant());
+        repository.save(item);
+        return new FlashcardRatingDto(questionId, item.getIntervalDays(), item.getDueAt());
     }
 
     @Transactional(readOnly = true)

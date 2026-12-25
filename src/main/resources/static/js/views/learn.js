@@ -19,6 +19,8 @@ export async function homeView(ctx) {
   const user = auth.user || {};
   const actions = h("div", { class: "row" },
     h("a", { class: "btn", href: "#/review" }, stats.dueReviews ? "Takrorlash (" + stats.dueReviews + ")" : "Takrorlash"),
+    h("a", { class: "btn btn-ghost", href: "#/top100" }, "Top 100"),
+    h("a", { class: "btn btn-ghost", href: "#/flashcards" }, "Flashcard"),
     h("a", { class: "btn btn-ghost", href: "#/questions/random" }, "Tasodifiy savol"),
     h("a", { class: "btn btn-ghost", href: "#/mock" }, "Mock intervyu"));
   const grid = h("div", { class: "grid" }, modules.map(m => h("a", { class: "tile", href: "#/modules/" + m.id },
@@ -80,7 +82,9 @@ export async function lessonView(ctx) {
       h("a", { href: "#/" }, "Modullar"), "›", h("a", { href: "#/modules/" + lesson.moduleId }, lesson.moduleTitle), "›", h("span", null, lesson.title)),
     h("div", { class: "row between" },
       h("h1", null, lesson.orderNo + ". " + lesson.title),
-      auth.isAdmin ? h("a", { class: "btn btn-ghost btn-sm", href: "#/admin/lessons/" + lesson.id }, "Tahrirlash") : null),
+      h("span", { class: "row" },
+        h("a", { class: "btn btn-ghost btn-sm", href: "#/flashcards?deck=lesson&id=" + lesson.id }, "Flashcard"),
+        auth.isAdmin ? h("a", { class: "btn btn-ghost btn-sm", href: "#/admin/lessons/" + lesson.id }, "Tahrirlash") : null)),
     audioPanel(lesson.id),
     h("article", { class: "card" }, contentBox),
     tutorPanel(lesson.id, null),

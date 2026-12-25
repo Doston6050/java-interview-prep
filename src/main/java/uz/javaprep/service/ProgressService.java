@@ -82,7 +82,7 @@ public class ProgressService {
         return new StatsDto(
                 attemptRepository.countByUserId(user.id()),
                 byDay.containsKey(today) ? byDay.get(today).attempts() : 0,
-                reviewRepository.countByUserId(user.id()),
+                reviewRepository.countByUserIdAndAttemptsGreaterThan(user.id(), 0),
                 reviewRepository.countByUserIdAndBestScoreGreaterThanEqual(user.id(), 8),
                 total,
                 round(attemptRepository.averageScore(user.id())),

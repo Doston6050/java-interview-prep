@@ -481,3 +481,68 @@ table.table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .rate-opt + .rate-opt { border-left: 1px solid var(--border); }
 .rate-opt[aria-pressed="true"] { background: var(--primary); color: #fff; font-weight: 700; }
 .rate-opt:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px;
+  padding: 5px 12px; font: inherit; font-size: .85rem; cursor: pointer; display: inline-flex; gap: 6px; align-items: center;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.chip:hover { background: var(--surface-2); }
+.chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 700; }
+.chip-n { font-size: .75rem; opacity: .7; }
+.top-list { list-style: none; padding: 0; margin: 0; }
+.top-list li { border-bottom: 1px solid var(--border); }
+.top-list li:last-child { border-bottom: none; }
+.top-list .grow { flex: 1; min-width: 0; }
+.top-list .item { display: flex; gap: 12px; align-items: center; padding: 12px 4px; }
+.top-list .rank {
+  flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface-2); font-weight: 800; font-size: .85rem; color: var(--text-soft);
+}
+.top-list .q-link { color: var(--text); font-weight: 600; }
+.top-list .q-link:hover { color: var(--primary); }
+
+.deck-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 16px 0; }
+.deck-grid select { margin-top: 8px; }
+.fc-bar { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin: 6px 0 16px; }
+.fc-bar span { display: block; height: 100%; width: 0; background: var(--primary); transition: width var(--dur) var(--ease); }
+.fc-stage { max-width: 760px; margin: 0 auto; }
+.fc-card { perspective: 1400px; cursor: pointer; outline: none; border-radius: var(--radius); }
+.fc-card:focus-visible { box-shadow: 0 0 0 3px var(--primary-soft); }
+.fc-inner { position: relative; display: grid; transition: transform .6s var(--ease); transform-style: preserve-3d; }
+.fc-card.flipped .fc-inner { transform: rotateY(180deg); }
+.fc-face {
+  grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 28px 26px; min-height: 260px; display: flex; flex-direction: column; gap: 14px; overflow-wrap: anywhere;
+}
+.fc-front { justify-content: center; text-align: center; }
+.fc-back { max-height: 62vh; overflow-y: auto; transform: rotateY(180deg); border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
+.fc-tag { font-size: .72rem; letter-spacing: .12em; font-weight: 800; color: var(--primary); }
+.fc-q { font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
+.fc-q-small { font-weight: 700; color: var(--text-soft); }
+.fc-answer { line-height: 1.6; }
+.fc-tools { margin: 12px 0; }
+.fc-rate { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; opacity: .45; transition: opacity var(--dur) var(--ease); }
+.fc-rate.ready { opacity: 1; }
+.fc-rate .btn { justify-content: center; }
+.fc-rate kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, .25); }
+.rate-again { background: var(--danger); border-color: var(--danger); }
+.rate-hard { background: var(--warning); border-color: var(--warning); }
+.rate-good { background: var(--success); border-color: var(--success); }
+.fc-keys { text-align: center; margin-top: 10px; }
+.fc-done { text-align: center; }
+@media (max-width: 720px) {
+  .fc-face { padding: 20px 16px; min-height: 200px; }
+  .fc-back { max-height: 48vh; }
+  .fc-q { font-size: 1.12rem; }
+  .fc-rate kbd { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc-inner { transition: none; }
+  .fc-card .fc-inner, .fc-card.flipped .fc-inner { transform: none; }
+  .fc-back { transform: none; visibility: hidden; }
+  .fc-card.flipped .fc-front { visibility: hidden; }
+  .fc-card.flipped .fc-back { visibility: visible; }
+}

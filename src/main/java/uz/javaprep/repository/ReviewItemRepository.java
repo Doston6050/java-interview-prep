@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import uz.javaprep.entity.ReviewItem;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,18 +20,20 @@ public interface ReviewItemRepository extends JpaRepository<ReviewItem, Long> {
 
     long countByUserIdAndDueAtLessThanEqual(Long userId, Instant now);
 
-    long countByUserId(Long userId);
+    long countByUserIdAndAttemptsGreaterThan(Long userId, int attempts);
+
+    List<ReviewItem> findByUserIdAndQuestionIdIn(Long userId, Collection<Long> questionIds);
 
     long countByUserIdAndBestScoreGreaterThanEqual(Long userId, int score);
 
     @Query("select l.module.id, count(r), coalesce(avg(r.bestScore), 0), sum(case when r.bestScore >= 8 then 1 else 0 end) "
-            + "from ReviewItem r join r.question q join q.lesson l where r.user.id = :userId group by l.module.id")
+            + "from ReviewItem r join r.question q join q.lesson l where r.user.id = :userId and r.attempts > 0 group by l.module.id")
     List<Object[]> moduleProgress(Long userId);
 
     @Query("select q.lesson.id, count(r), coalesce(avg(r.bestScore), 0), sum(case when r.bestScore >= 8 then 1 else 0 end) "
-            + "from ReviewItem r join r.question q where r.user.id = :userId and q.lesson.module.id = :moduleId group by q.lesson.id")
+            + "from ReviewItem r join r.question q where r.user.id = :userId and r.attempts > 0 and q.lesson.module.id = :moduleId group by q.lesson.id")
     List<Object[]> lessonProgress(Long userId, Long moduleId);
 
-    @Query("select r.question.id, r.bestScore from ReviewItem r where r.user.id = :userId and r.question.lesson.id = :lessonId")
+    @Query("select r.question.id, r.bestScore from ReviewItem r where r.user.id = :userId and r.attempts > 0 and r.question.lesson.id = :lessonId")
     List<Object[]> questionScores(Long userId, Long lessonId);
 }

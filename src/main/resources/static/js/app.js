@@ -4,6 +4,7 @@ import { loginView, registerView, forgotPasswordView, resetPasswordView } from "
 import { homeView, moduleView, lessonView } from "./views/learn.js";
 import { questionView, randomQuestionView } from "./views/question.js";
 import { reviewView } from "./views/progress.js";
+import { top100View, flashcardView } from "./views/study.js";
 import { profileView } from "./views/profile.js";
 import { initSession, restoreDrafts } from "./session.js";
 import { mockListView, mockRunView } from "./views/mock.js";
@@ -20,6 +21,8 @@ const routes = [
   { path: /^\/questions\/random$/, view: randomQuestionView, nav: "home" },
   { path: /^\/questions\/(\d+)$/, view: questionView, nav: "home" },
   { path: /^\/review$/, view: reviewView, nav: "review" },
+  { path: /^\/top100$/, view: top100View, nav: "top100" },
+  { path: /^\/flashcards$/, view: flashcardView, nav: "flashcards" },
   { path: /^\/stats$/, redirect: "/profile?tab=stats" },
   { path: /^\/profile$/, view: profileView, nav: "profile" },
   { path: /^\/mock$/, view: mockListView, nav: "mock" },
